@@ -218,8 +218,9 @@ object JarvisController {
     @Volatile private var pendingAsk: CompletableDeferred<String>? = null
     private val askMutex = Mutex()
     private val androidStt by lazy { AndroidSpeechTranscriber(app) { JarvisPreferences.sttLanguage.value } }
-    private val wakeStt by lazy { AndroidSpeechTranscriber(app) { JarvisPreferences.sttLanguage.value } }
-    /** The chosen dictation failed: the device recognizer is used until the next start of the app. */
+    private val jarvisStt by lazy { ai.antigem.data.jarvis.voice.JarvisAudioTranscriber(app, ai.antigem.data.jarvis.voice.JarvisAudioTranscriber.Mode.DICTATION) }
+    private val wakeStt by lazy { ai.antigem.data.jarvis.voice.JarvisAudioTranscriber(app, ai.antigem.data.jarvis.voice.JarvisAudioTranscriber.Mode.WAKE) }
+    /** The chosen dictation failed and the user allowed device fallback: use Android SpeechRecognizer for this session. */
     @Volatile private var sttFallback = false
     @Volatile private var wakeRunning = false
     @Volatile private var wakeHit = false
@@ -1106,19 +1107,21 @@ object JarvisController {
         (parts + tail).map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
 
     private fun transcriber(): SpeechTranscriber {
-        if (sttFallback) return androidStt
+        if (sttFallback && JarvisPreferences.allowDeviceSttFallback.value) return androidStt
         val chosen = JarvisPreferences.sttEngine.value.let {
             if (it == "auto") when (JarvisPreferences.agentKind) {
                 AgentKind.CLAUDE -> "claude"
                 AgentKind.AGY -> "agy"
-                // OpenCode has no speech-to-text of its own
-                else -> "android"
+                // ShivAI (OpenCode) uses Jarvis' own beep-free STT instead of mobile SpeechRecognizer
+                else -> "spark_local"
             } else it
         }
         return when (chosen) {
             "claude" -> vm.claudeVoice
             "agy" -> vm.speechManager
-            else -> androidStt
+            "android" -> androidStt
+            "spark_api", "spark_local" -> jarvisStt
+            else -> jarvisStt
         }
     }
 
@@ -1127,9 +1130,9 @@ object JarvisController {
         val wasAndroid = t === androidStt
         val origin = listenOrigin
         cancelListening()
-        if (!wasAndroid) {
-            // the agent's dictation is unavailable: say so and use the device recognizer from now on (this app session)
-            showNotice("Dictation unavailable ($err). Using the device recognizer.")
+        if (!wasAndroid && JarvisPreferences.allowDeviceSttFallback.value) {
+            // User explicitly opted in to mobile SpeechRecognizer fallback
+            showNotice("Jarvis STT unavailable ($err). Using mobile SpeechRecognizer fallback.")
             sttFallback = true
             scope.launch { delay(300); startListening(origin = origin) }
         } else {
@@ -2129,8 +2132,8 @@ object JarvisController {
             !listening.value && !speaking && hasMic()
         if (want && !wakeRunning) startWake()
         else if (!want && wakeRunning) stopWake()
-        // a heard wake phrase fires once the sentence after it has ended
-        if (wakeHit && System.currentTimeMillis() - wakeChangedAt >= 1300) {
+        // a heard wake phrase fires promptly (JarvisAudioTranscriber already waited for end-of-speech silence)
+        if (wakeHit && System.currentTimeMillis() - wakeChangedAt >= 350) {
             val text = wakeText
             wakeHit = false
             wakeText = ""

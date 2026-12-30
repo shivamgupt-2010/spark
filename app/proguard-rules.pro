@@ -130,6 +130,10 @@
 -keep class com.google.ai.edge.litertlm.** { *; }
 -dontwarn com.google.ai.edge.litertlm.**
 
+# Sherpa-ONNX offline STT/TTS JNI bindings
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-dontwarn com.k2fsa.sherpa.onnx.**
+
 # WebView @JavascriptInterface bridges (browser & YouTube background media tracking)
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;

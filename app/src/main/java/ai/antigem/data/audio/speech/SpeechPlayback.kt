@@ -122,7 +122,17 @@ internal fun TextToSpeech.applyVoice(profile: VoiceProfile, pitch: Float): Boole
 internal suspend fun testSpeech(
     context: Context, profiles: VoiceProfiles, profile: VoiceProfile, text: String, speed: Float, pitch: Float, chat: Boolean
 ) {
-    if (profile.online) {
+    if (profile.isOfflineSpark) {
+        val voiceId = ai.antigem.data.jarvis.voice.SherpaVoiceEngine.pickTtsModelId(
+            context,
+            text,
+            ai.antigem.data.jarvis.JarvisPreferences.offlineTtsEnVoice.value,
+            ai.antigem.data.jarvis.JarvisPreferences.offlineTtsHiVoice.value,
+            ai.antigem.data.jarvis.JarvisPreferences.offlineTtsAutoHindi.value
+        ) ?: throw IllegalStateException("Download an English or Hindi offline voice first.")
+        val (samples, rate) = ai.antigem.data.jarvis.voice.SherpaVoiceEngine.synthesize(context, voiceId, text, speed).getOrThrow()
+        ai.antigem.data.jarvis.voice.SherpaVoiceEngine.playPcm(samples, rate, AudioAttributes.USAGE_ASSISTANT)
+    } else if (profile.online) {
         val bytes = SpeechApi.synthesize(profiles, profile, text, if (chat) 1f else speed, pitch)
         playSpeechAudio(bytes, PlaybackControls(if (chat) speed else 1f))
     } else withDevice(context) { engine ->

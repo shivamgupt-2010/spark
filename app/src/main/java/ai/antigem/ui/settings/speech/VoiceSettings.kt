@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun ReadAloudSettings() {
@@ -30,6 +31,7 @@ internal fun ReadAloudSettings() {
 }
 
 internal val VoiceProvider.title: String get() = when (this) {
+    VoiceProvider.SPARK_OFFLINE -> "Jarvis Offline (EN + HI)"
     VoiceProvider.DEVICE -> L.jarvis.settings.thisDevice
     VoiceProvider.GOOGLE -> L.jarvis.settings.googleCloud
     VoiceProvider.OPENAI -> L.settings.targets.openAi
@@ -78,7 +80,11 @@ internal fun VoiceSettings(store: VoiceProfiles, chat: Boolean) {
     }
     SettingsCardRow {
         val choice: @Composable () -> Unit = {
-            SettingsChoice(L.settings.targets.voiceEngine, provider, VoiceProvider.entries.map { it to it.title }) {
+            SettingsChoice(
+                L.settings.targets.voiceEngine,
+                provider,
+                VoiceProvider.entries.filter { !chat || it != VoiceProvider.SPARK_OFFLINE }.map { it to it.title }
+            ) {
                 if (chat && provider != it) ChatReadAloud.stop()
                 store.select(it)
             }
@@ -88,12 +94,18 @@ internal fun VoiceSettings(store: VoiceProfiles, chat: Boolean) {
         else SearchableSetting(SettingsSection.JARVIS_ENGINE, L.settings.targets.voiceEngine,
             keywords = "text to speech tts android fish audio elevenlabs openai google custom",
             jarvis = "jarvis_voice_engine", content = choice)
+        if (p.isOfflineSpark) VoiceInset {
+            VoiceHint("100% offline neural voices powered by Piper + sherpa-onnx. Zero API keys, zero internet, zero mobile TTS.")
+        }
         if (p.online) VoiceInset {
             VoiceHint(if (chat) L.speech.chatDisclosure else L.speech.jarvisDisclosure)
             if (!chat) VoiceHint(L.jarvis.settings.ifTheOnlineVoiceFailsJarvis)
         }
     }
     key(provider) {
+        if (p.isOfflineSpark) {
+            SparkOfflineVoicesCard()
+        } else {
         if (p.online) SettingsCardRow {
             if (custom || provider == VoiceProvider.OPENAI) {
                 VoiceInset {
@@ -166,6 +178,7 @@ internal fun VoiceSettings(store: VoiceProfiles, chat: Boolean) {
             }
         }
         if (custom) CustomRequest(store, p, chat)
+        }
         if (chat) SettingsCardRow {
             SearchableSetting(SettingsSection.READ_ALOUD, L.components.readAloud.playbackSpeed, keywords = "speech rate") {
                 SettingsChoice(L.components.readAloud.playbackSpeed, speed,
@@ -241,6 +254,86 @@ private fun CustomRequest(store: VoiceProfiles, p: VoiceProfile, chat: Boolean) 
                 else Modifier.searchableSetting(SettingsSection.JARVIS_ENGINE, L.speech.path, keywords = "base64 audio response")
             SettingsField(L.speech.path, p.audioPath, path.fillMaxWidth(), example = L.speech.pathHint) { value ->
                 store.edit(p.provider) { it.copy(audioPath = value) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SparkOfflineVoicesCard() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val enVoice by Jarvis.offlineTtsEnVoice.state.collectAsState()
+    val hiVoice by Jarvis.offlineTtsHiVoice.state.collectAsState()
+    val autoHindi by Jarvis.offlineTtsAutoHindi.state.collectAsState()
+    val states by ai.antigem.data.jarvis.voice.JarvisVoiceModels.states.collectAsState()
+    LaunchedEffect(Unit) { ai.antigem.data.jarvis.voice.JarvisVoiceModels.refreshStates(context) }
+
+    SettingsCardRow {
+        SettingsSwitch(
+            "Auto-switch to Hindi voice for Hindi text",
+            autoHindi,
+            Jarvis.offlineTtsAutoHindi::set,
+            hint = "Reads Devanagari text with your selected Hindi voice and English text with your English voice."
+        )
+    }
+
+    listOf("en" to "English Voices (Offline)", "hi" to "Hindi Voices (Offline)").forEach { (lang, heading) ->
+        SettingsCardRow {
+            VoiceInset {
+                Text(heading, style = MaterialTheme.typography.titleSmall)
+            }
+            val models = ai.antigem.data.jarvis.voice.JarvisVoiceModels.TTS_MODELS.filter { it.language == lang }
+            models.forEachIndexed { idx, spec ->
+                if (idx > 0) SettingsRule()
+                val st = states[spec.id] ?: ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Idle
+                val selected = (if (lang == "hi") hiVoice else enVoice) == spec.id
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(spec.title, style = MaterialTheme.typography.bodyLarge)
+                            Text("${spec.sizeMb} MB · ${spec.subtitle}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        when (st) {
+                            is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Installed -> {
+                                if (!selected) TextButton(onClick = {
+                                    if (lang == "hi") Jarvis.offlineTtsHiVoice.set(spec.id)
+                                    else Jarvis.offlineTtsEnVoice.set(spec.id)
+                                }) { Text("Use") }
+                                else Text("Active", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                TextButton(onClick = { ai.antigem.data.jarvis.voice.JarvisVoiceModels.delete(context, spec.id) }) {
+                                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                            is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Downloading -> {
+                                Text("${(st.progress * 100).toInt()}%", style = MaterialTheme.typography.labelMedium)
+                            }
+                            is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Extracting -> {
+                                Text("Unpacking…", style = MaterialTheme.typography.labelMedium)
+                            }
+                            else -> {
+                                FilledTonalButton(onClick = {
+                                    scope.launch {
+                                        val r = ai.antigem.data.jarvis.voice.JarvisVoiceModels.download(context, spec.id)
+                                        if (r.isSuccess) {
+                                            if (lang == "hi") Jarvis.offlineTtsHiVoice.set(spec.id)
+                                            else Jarvis.offlineTtsEnVoice.set(spec.id)
+                                        }
+                                    }
+                                }) { Text(if (st is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Error) "Retry" else "Download") }
+                            }
+                        }
+                    }
+                    when (st) {
+                        is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Downloading ->
+                            LinearProgressIndicator(progress = { st.progress }, modifier = Modifier.fillMaxWidth())
+                        is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Extracting ->
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Error ->
+                            VoiceHint(st.message, error = true)
+                        else -> Unit
+                    }
+                }
             }
         }
     }

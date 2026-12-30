@@ -80,6 +80,13 @@ jobs:
           fi
           echo "$SPARK_RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/spark-release.jks"
 
+      - name: Fetch & verify sherpa-onnx Android AAR (Jarvis offline STT/TTS)
+        run: |
+          mkdir -p app/libs
+          curl -fsSL "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar" -o app/libs/sherpa-onnx-2.0.4.aar
+          echo "1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc  app/libs/sherpa-onnx-2.0.4.aar" | sha256sum -c -
+          ls -lh app/libs/sherpa-onnx-2.0.4.aar
+
       - name: Build signed Android release APK
         env:
           VERSION_NAME: ${{ steps.version.outputs.version }}

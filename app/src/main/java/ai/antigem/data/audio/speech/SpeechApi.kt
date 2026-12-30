@@ -75,7 +75,7 @@ internal object SpeechApi {
         val lang = p.language.trim()
         var url = p.endpoint.toHttpUrl()
         val body = when (p.provider) {
-            VoiceProvider.DEVICE -> error("Device speech has no HTTP request")
+            VoiceProvider.SPARK_OFFLINE, VoiceProvider.DEVICE -> error("Local speech has no HTTP request")
             VoiceProvider.GOOGLE -> buildJsonObject {
                 putJsonObject("input") { put("text", text) }
                 putJsonObject("voice") {

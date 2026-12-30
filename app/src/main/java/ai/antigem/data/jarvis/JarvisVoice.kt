@@ -124,6 +124,7 @@ object JarvisVoice {
             u.done.complete(Unit)
         }
         current?.cancel()
+        ai.antigem.data.jarvis.voice.SherpaVoiceEngine.stopPlayback()
         runCatching { tts?.stop() }
         _speaking.value = false
         stopPulse()
@@ -160,9 +161,56 @@ object JarvisVoice {
         requestFocus()
         val profiles = JarvisPreferences.voices
         val profile = profiles.current.value
+        val allowFallback = JarvisPreferences.allowDeviceTtsFallback.value
+        var useSparkOffline = profile.isOfflineSpark
         var online = profile.online
         _lastError.value = null
         for (chunk in chunks(text)) {
+            if (useSparkOffline) {
+                val voiceId = ai.antigem.data.jarvis.voice.SherpaVoiceEngine.pickTtsModelId(
+                    app,
+                    chunk,
+                    JarvisPreferences.offlineTtsEnVoice.value,
+                    JarvisPreferences.offlineTtsHiVoice.value,
+                    JarvisPreferences.offlineTtsAutoHindi.value
+                )
+                if (voiceId == null) {
+                    _lastError.value = "Download an English or Hindi Jarvis voice in Settings → Jarvis → Voice engine."
+                    if (allowFallback) {
+                        useSparkOffline = false
+                        speakAndroid(chunk)
+                    } else {
+                        return
+                    }
+                    continue
+                }
+                val result = ai.antigem.data.jarvis.voice.SherpaVoiceEngine.synthesize(
+                    app,
+                    voiceId,
+                    chunk,
+                    JarvisPreferences.ttsRate.value
+                )
+                if (result.isSuccess) {
+                    val (samples, rate) = result.getOrThrow()
+                    stopPulse()
+                    ai.antigem.data.jarvis.voice.SherpaVoiceEngine.playPcm(
+                        samples = samples,
+                        sampleRate = rate,
+                        usage = AudioAttributes.USAGE_ASSISTANT,
+                        onLevel = { _level.value = it }
+                    )
+                    continue
+                } else {
+                    _lastError.value = result.exceptionOrNull()?.message ?: "Offline Jarvis voice failed."
+                    if (allowFallback) {
+                        useSparkOffline = false
+                        speakAndroid(chunk)
+                    } else {
+                        return
+                    }
+                    continue
+                }
+            }
             if (online) {
                 try {
                     val bytes = SpeechApi.synthesize(profiles, profile, chunk,
@@ -173,6 +221,7 @@ object JarvisVoice {
                     throw e
                 } catch (e: Exception) {
                     _lastError.value = e.speechMessage()
+                    if (!allowFallback) return
                     online = false
                 }
             }

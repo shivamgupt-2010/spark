@@ -1,12 +1,13 @@
 {
-  "version_code": 5,
-  "version_name": "1.3.0",
+  "version_code": 6,
+  "version_name": "1.4.0",
   "min_supported_version_code": 0,
   "changelog": [
-    "Spark Hub MCP (spark_hub_mcp) is now live with 11 tools so AI models & providers (ShivAI, Claude Code, Codex, DeepSeek, Jarvis) can use the Agent-to-Agent bus, Device-to-Device sync, and Assistant-to-Assistant Spark ID chat directly",
-    "Quota Limit Prompt: when ShivAI (OpenCode) hits a usage/quota limit, Spark prompts you to upgrade to Shiv Plus for extended credits and notes that paid plans start from February 2027",
-    "Finished remaining rebranding from screenshots: OpenCode Go → ShivAI Go, model picker subtitles OpenCode → ShivAI, Get Shiv Marketplace subtitle & remote app descriptions sanitized to Spark / ShivAI Plus / Shiv Marketplace",
-    "Security hardening: Android Keystore AES-256-GCM encrypted token storage for Spark accounts, HTTPS-only network security config (cleartext strictly loopback only), strict UUID validation against PostgREST filter injection, prompt-injection isolation for remote A2A messages, consent gating, and external send rate limiting"
+    "Jarvis now has its own beep-free STT & TTS engine — completely independent of mobile SpeechRecognizer and TextToSpeech by default",
+    "Wake phrase ('Hey Jarvis') runs on continuous raw 16 kHz AudioRecord + adaptive noise-floor VAD with 500 ms pre-roll — zero Google/OEM start/stop beeps on any phone",
+    "Hybrid EN + HI (Hinglish) voice: download offline Whisper Tiny/Base STT and Piper English/Hindi neural TTS voices (int8, ~20 MB each) via sherpa-onnx, with automatic English ↔ Hindi voice switching for Devanagari text",
+    "Optional Cloud / Custom Whisper STT API (Groq, OpenAI, or self-hosted localhost server) with Android Keystore AES-256-GCM encrypted keys and HTTPS-only enforcement",
+    "Explicit opt-in toggles added for mobile SpeechRecognizer and TextToSpeech fallback (both OFF by default)"
   ],
   "is_critical": false
 }

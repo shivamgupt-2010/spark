@@ -84,6 +84,12 @@ object JarvisPreferences {
     val speakProgress = pref("speak_progress", false)
     /** Quiet mode: Jarvis shows its answers on the card instead of saying them (meetings, night). */
     val quietMode = pref("quiet_mode", false)
+    /** Explicit opt-in: allow falling back to mobile Android TextToSpeech if Jarvis' own voice fails. Off by default. */
+    val allowDeviceTtsFallback = pref("allow_device_tts_fallback", false)
+    /** Offline Piper voice IDs for English and Hindi (auto-switched on Devanagari when [offlineTtsAutoHindi] is on). */
+    val offlineTtsEnVoice = pref("offline_tts_en_voice", "piper_en_amy")
+    val offlineTtsHiVoice = pref("offline_tts_hi_voice", "piper_hi_priyamvada")
+    val offlineTtsAutoHindi = pref("offline_tts_auto_hindi", true)
 
     // ---- personality and the user's own notes (sent with the first message of every Jarvis chat)
     /**
@@ -97,9 +103,19 @@ object JarvisPreferences {
     val profileSentFor = pref("profile_sent_for", "")
 
     // ---- voice input
-    /** "auto" (the Jarvis agent's own dictation), "claude", "agy" or "android". */
-    val sttEngine = pref("stt_engine", "auto")
-    val sttLanguage = pref("stt_language", "en")
+    /** "spark_local" (Jarvis offline Whisper), "spark_api" (OpenAI/Groq/custom HTTP Whisper), "auto", "claude", "agy", or "android" (opt-in). */
+    val sttEngine = pref("stt_engine", "spark_local")
+    /** "auto" enables English + Hindi + Hinglish code-switching on Whisper. */
+    val sttLanguage = pref("stt_language", "auto")
+    /** Downloaded offline Whisper model id ("whisper_tiny" or "whisper_base"). */
+    val sttWhisperModel = pref("stt_whisper_model", "whisper_tiny")
+    /** OpenAI-compatible STT base URL (e.g. https://api.groq.com/openai/v1 or http://127.0.0.1:8000/v1). */
+    val sttApiUrl = pref("stt_api_url", "")
+    val sttApiModel = pref("stt_api_model", "whisper-large-v3-turbo")
+    val sttApiEncryptedKey = pref("stt_api_encrypted_key", "")
+    val sttApiKeyOrigin = pref("stt_api_key_origin", "")
+    /** Explicit opt-in: allow falling back to mobile SpeechRecognizer (may play OS beeps). Off by default. */
+    val allowDeviceSttFallback = pref("allow_device_stt_fallback", false)
     /** How long a pause ends your sentence. */
     val silenceMs = pref("silence_ms", 1500)
     /** "push" (button only) or "phrase" (say the wake phrase while hands-free is on). */

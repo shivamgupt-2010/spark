@@ -222,6 +222,9 @@ android {
         // On-device models: LiteRT-LM's native library (22 MB) is not in the APK. The bridge downloads it from Google's
         // Maven when the user turns the feature on, and LocalLlmEngine loads it with System.load (pkg/localllm)
         excludes += "**/liblitertlm_jni.so"
+        // Keep sherpa-onnx offline voice runtime arm64-only (32-bit ARM phones only run remote server mode).
+        excludes += "**/armeabi-v7a/libonnxruntime.so"
+        excludes += "**/armeabi-v7a/libsherpa-onnx-*.so"
         // Google's NDK llvm-strip is x86_64-only; skip stripping when building on an aarch64 host (libs are already 8-12 KB).
         if (System.getProperty("os.arch").let { it == "aarch64" || it == "arm64" }) {
           keepDebugSymbols += "**/*.so"
@@ -295,6 +298,9 @@ dependencies {
   // native library is downloaded at runtime (see packaging.jniLibs). Same version as RuntimeVersion in the bridge's
   // pkg/localllm: change both together.
   implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
+  // Jarvis offline STT (Whisper EN+HI+Hinglish) & TTS (Piper EN+HI int8) runtime.
+  // Fetched & SHA-256 verified into app/libs/ by CI before assembleRelease (gitignored).
+  implementation(files("libs/sherpa-onnx-2.0.4.aar"))
   implementation("com.google.zxing:core:3.5.3")
   implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
 

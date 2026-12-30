@@ -100,3 +100,5 @@ chat_issue.md
 /website/
 # Pinned UI reference for docs/eta_ui_guide
 /.references/Eta/
+# Sherpa-ONNX Android runtime AAR (fetched & SHA-256 verified by CI before assembleRelease)
+app/libs/sherpa-onnx-*.aar

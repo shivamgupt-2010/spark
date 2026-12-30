@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.*
 import ai.antigem.ui.settings.search.searchDependency
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
@@ -133,18 +134,211 @@ internal fun Interruptions(open: (SettingsSection) -> Unit) {
 
 @Composable
 internal fun Recognition() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    val engine by P.sttEngine.state.collectAsState()
+    val selectedWhisper by P.sttWhisperModel.state.collectAsState()
+    val allowFallback by P.allowDeviceSttFallback.state.collectAsState()
+    val apiUrl by P.sttApiUrl.state.collectAsState()
+    val apiModel by P.sttApiModel.state.collectAsState()
+    val states by ai.antigem.data.jarvis.voice.JarvisVoiceModels.states.collectAsState()
+    LaunchedEffect(Unit) { ai.antigem.data.jarvis.voice.JarvisVoiceModels.refreshStates(context) }
+
     SettingsCardRow {
-        SearchableSetting(SettingsSection.JARVIS_RECOGNITION, L.jarvis.settings.speechRecognition, hint = L.jarvis.settings.thisDeviceUsesAndroidsRecognizerAnd, keywords = "stt transcription dictation") {
-            SettingsChoice(L.jarvis.settings.speechRecognition, P.sttEngine.state.collectAsState().value,
-                listOf("auto" to L.jarvis.settings.sameAsAgent, "claude" to L.common.claude, "agy" to L.common.antigravity, "android" to L.jarvis.settings.thisDevice), P.sttEngine::set)
+        SearchableSetting(SettingsSection.JARVIS_RECOGNITION, L.jarvis.settings.speechRecognition, hint = "Jarvis uses its own beep-free AudioRecord engine instead of mobile SpeechRecognizer.", keywords = "stt transcription dictation whisper offline beep") {
+            SettingsChoice(
+                L.jarvis.settings.speechRecognition,
+                engine,
+                listOf(
+                    "spark_local" to "Jarvis Offline (Whisper EN+HI)",
+                    "spark_api" to "Jarvis Cloud / Custom API",
+                    "auto" to L.jarvis.settings.sameAsAgent,
+                    "claude" to L.common.claude,
+                    "agy" to L.common.antigravity,
+                    "android" to "Mobile SpeechRecognizer (beeps)"
+                ),
+                P.sttEngine::set
+            )
         }
-        JarvisHint(L.jarvis.settings.thisDeviceUsesAndroidsRecognizerAnd)
+        JarvisHint(when (engine) {
+            "spark_local" -> "100% offline on-device Whisper on raw 16 kHz AudioRecord. Zero Google/OEM beeps."
+            "spark_api" -> "Uses raw 16 kHz AudioRecord + your Groq / OpenAI / self-hosted Whisper URL. Zero OS beeps."
+            "android" -> "Uses the phone's built-in SpeechRecognizer (may play system start/stop beeps)."
+            else -> "Uses the selected agent's voice stream when available; ShivAI uses Jarvis' own beep-free STT."
+        })
         SettingsRule()
-        SearchableSetting(SettingsSection.JARVIS_RECOGNITION, L.jarvis.settings.languageEGEnHiEs, keywords = "speech recognition locale") {
+        SearchableSetting(SettingsSection.JARVIS_RECOGNITION, L.jarvis.settings.languageEGEnHiEs, keywords = "speech recognition locale hindi hinglish auto") {
             JarvisInset {
-                SettingsField(L.jarvis.settings.languageEGEnHiEs, P.sttLanguage.state.collectAsState().value, Modifier.fillMaxWidth(),
-                    secret = false, changed = P.sttLanguage::set)
+                SettingsField(
+                    "Language (auto, en, hi, es...)",
+                    P.sttLanguage.state.collectAsState().value,
+                    Modifier.fillMaxWidth(),
+                    secret = false,
+                    example = "auto (English + Hindi / Hinglish)",
+                    changed = P.sttLanguage::set
+                )
             }
+        }
+        SettingsRule()
+        SearchableSetting(
+            SettingsSection.JARVIS_RECOGNITION,
+            "Allow mobile SpeechRecognizer fallback",
+            hint = "Off by default. Turn on only if you want Jarvis to fall back to the phone's recognizer (may beep).",
+            keywords = "fallback mobile android beep"
+        ) {
+            SettingsSwitch(
+                "Allow mobile SpeechRecognizer fallback",
+                allowFallback,
+                P.allowDeviceSttFallback::set,
+                hint = "Off by default to stay beep-free and independent of mobile STT."
+            )
+        }
+    }
+
+    if (engine == "spark_local" || engine == "auto") {
+        SettingsCardRow {
+            JarvisInset {
+                Text("Offline Whisper Models (EN + HI + Hinglish)", style = MaterialTheme.typography.titleSmall)
+                JarvisHint("Downloaded once into private app storage. Used for both hands-free wake phrase and commands with zero beeps.")
+            }
+            ai.antigem.data.jarvis.voice.JarvisVoiceModels.STT_MODELS.forEachIndexed { idx, spec ->
+                if (idx > 0) SettingsRule()
+                val st = states[spec.id] ?: ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Idle
+                val installed = st is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Installed
+                val active = selectedWhisper == spec.id
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(spec.title, style = MaterialTheme.typography.bodyLarge)
+                            Text("${spec.sizeMb} MB · ${spec.subtitle}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        when (st) {
+                            is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Installed -> {
+                                if (!active) TextButton(onClick = { P.sttWhisperModel.set(spec.id) }) { Text("Use") }
+                                else Text("Active", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                IconButton(onClick = { ai.antigem.data.jarvis.voice.JarvisVoiceModels.delete(context, spec.id) }) {
+                                    Icon(Icons.Outlined.Delete, contentDescription = "Delete model")
+                                }
+                            }
+                            is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Downloading -> {
+                                Text("${(st.progress * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium)
+                            }
+                            is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Extracting -> {
+                                Text("Unpacking…", style = MaterialTheme.typography.labelMedium)
+                            }
+                            else -> {
+                                FilledTonalButton(onClick = {
+                                    scope.launch {
+                                        val r = ai.antigem.data.jarvis.voice.JarvisVoiceModels.download(context, spec.id)
+                                        if (r.isSuccess && (selectedWhisper.isBlank() || !ai.antigem.data.jarvis.voice.JarvisVoiceModels.isInstalled(context, selectedWhisper))) {
+                                            P.sttWhisperModel.set(spec.id)
+                                        }
+                                    }
+                                }) { Text(if (st is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Error) "Retry" else "Download") }
+                            }
+                        }
+                    }
+                    when (st) {
+                        is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Downloading ->
+                            LinearProgressIndicator(progress = { st.progress }, modifier = Modifier.fillMaxWidth())
+                        is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Extracting ->
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Error ->
+                            Text(st.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        else -> Unit
+                    }
+                    if (installed && active) {
+                        Text("Ready for beep-free offline speech & wake phrase.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+        }
+    }
+
+    if (engine == "spark_api") {
+        var editingKey by remember { mutableStateOf(false) }
+        var keySaved by remember { mutableStateOf(false) }
+        val validOrigin = remember(apiUrl) { ai.antigem.data.jarvis.voice.JarvisCustomSttApi.normalizedOrigin(apiUrl) }
+        LaunchedEffect(apiUrl, editingKey) {
+            keySaved = ai.antigem.data.jarvis.voice.JarvisCustomSttApi.hasValidKey(apiUrl)
+        }
+        SettingsCardRow {
+            JarvisInset {
+                Text("Cloud / Self-Hosted Whisper API", style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        P.sttApiUrl.set(ai.antigem.data.jarvis.voice.JarvisCustomSttApi.PRESET_GROQ_URL)
+                        P.sttApiModel.set(ai.antigem.data.jarvis.voice.JarvisCustomSttApi.PRESET_GROQ_MODEL)
+                    }) { Text("Groq") }
+                    OutlinedButton(onClick = {
+                        P.sttApiUrl.set(ai.antigem.data.jarvis.voice.JarvisCustomSttApi.PRESET_OPENAI_URL)
+                        P.sttApiModel.set(ai.antigem.data.jarvis.voice.JarvisCustomSttApi.PRESET_OPENAI_MODEL)
+                    }) { Text("OpenAI") }
+                    OutlinedButton(onClick = {
+                        P.sttApiUrl.set(ai.antigem.data.jarvis.voice.JarvisCustomSttApi.PRESET_LOCAL_URL)
+                        P.sttApiModel.set(ai.antigem.data.jarvis.voice.JarvisCustomSttApi.PRESET_LOCAL_MODEL)
+                    }) { Text("Local") }
+                }
+                SettingsField(
+                    "STT Base URL (HTTPS or localhost)",
+                    apiUrl,
+                    Modifier.fillMaxWidth(),
+                    secret = false,
+                    error = if (apiUrl.isNotBlank() && validOrigin == null) "Use https:// or http://127.0.0.1" else null,
+                    example = ai.antigem.data.jarvis.voice.JarvisCustomSttApi.PRESET_GROQ_URL,
+                    changed = P.sttApiUrl::set
+                )
+                SettingsField(
+                    "STT Model",
+                    apiModel,
+                    Modifier.fillMaxWidth(),
+                    secret = false,
+                    example = ai.antigem.data.jarvis.voice.JarvisCustomSttApi.PRESET_GROQ_MODEL,
+                    changed = P.sttApiModel::set
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.weight(1f)) {
+                        Text("API Key (Keystore encrypted)", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            if (keySaved) "Saved for ${validOrigin.orEmpty()}"
+                            else if (ai.antigem.data.jarvis.voice.JarvisCustomSttApi.isLoopbackUrl(apiUrl)) "Optional for local servers"
+                            else "Not set",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(enabled = validOrigin != null, onClick = { editingKey = true }) {
+                        Text(if (keySaved) "Change" else "Set key")
+                    }
+                }
+            }
+        }
+        if (editingKey) {
+            var draft by remember { mutableStateOf("") }
+            var err by remember { mutableStateOf<String?>(null) }
+            AlertDialog(
+                onDismissRequest = { editingKey = false },
+                title = { Text("STT API Key") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Stored encrypted with Android Keystore AES-256-GCM bound to ${validOrigin.orEmpty()}.", style = MaterialTheme.typography.bodySmall)
+                        SettingsField("API Key", draft, Modifier.fillMaxWidth(), secret = true, changed = { draft = it })
+                        err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        scope.launch {
+                            val r = ai.antigem.data.jarvis.voice.JarvisCustomSttApi.saveKey(apiUrl, draft)
+                            if (r.isSuccess) editingKey = false
+                            else err = r.exceptionOrNull()?.message ?: "Failed to save key"
+                        }
+                    }) { Text(L.common.save) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { editingKey = false }) { Text(L.common.cancel) }
+                }
+            )
         }
     }
 }

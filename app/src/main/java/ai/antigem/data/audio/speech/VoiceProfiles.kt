@@ -14,6 +14,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 @Serializable
 internal enum class VoiceProvider(val id: String, val models: List<String> = emptyList()) {
+    SPARK_OFFLINE("spark_offline"),
     DEVICE("android"),
     GOOGLE("google_cloud"),
     OPENAI("openai", listOf("tts-1", "tts-1-hd", "gpt-4o-mini-tts")),
@@ -22,7 +23,8 @@ internal enum class VoiceProvider(val id: String, val models: List<String> = emp
     CUSTOM("custom");
 
     companion object {
-        fun fromId(id: String?) = entries.firstOrNull { it.id == id } ?: DEVICE
+        fun fromId(id: String?) = entries.firstOrNull { it.id == id } ?: SPARK_OFFLINE
+        fun fromIdOrDefault(id: String?, fallback: VoiceProvider) = entries.firstOrNull { it.id == id } ?: fallback
     }
 }
 
@@ -46,17 +48,18 @@ internal data class VoiceProfile(
     val encryptedKey: String = "",
     val keyOrigin: String = ""
 ) {
-    val online get() = provider != VoiceProvider.DEVICE
+    val online get() = provider != VoiceProvider.DEVICE && provider != VoiceProvider.SPARK_OFFLINE
+    val isOfflineSpark get() = provider == VoiceProvider.SPARK_OFFLINE
     val modelId get() = model.trim().ifEmpty { provider.models.firstOrNull().orEmpty() }
     val hasLanguage get() = when (provider) {
-        VoiceProvider.OPENAI -> false
+        VoiceProvider.OPENAI, VoiceProvider.SPARK_OFFLINE -> false
         VoiceProvider.ELEVEN -> modelId != "eleven_multilingual_v2"
         else -> true
     }
     val hasPitch get() = provider == VoiceProvider.DEVICE || provider == VoiceProvider.GOOGLE
     val hasBitrate get() = provider in listOf(VoiceProvider.FISH, VoiceProvider.ELEVEN, VoiceProvider.CUSTOM)
     val endpoint get() = when (provider) {
-        VoiceProvider.DEVICE -> ""
+        VoiceProvider.SPARK_OFFLINE, VoiceProvider.DEVICE -> ""
         VoiceProvider.OPENAI -> url.trim().trimEnd('/').ifBlank { "https://api.openai.com/v1" } + "/audio/speech"
         VoiceProvider.GOOGLE -> "https://texttospeech.googleapis.com/v1/text:synthesize"
         VoiceProvider.FISH -> "https://api.fish.audio/v1/tts"
@@ -77,7 +80,8 @@ internal data class VoiceProfile(
 /** Each consumer owns a separate store. Only the active provider changes when switching. */
 internal class VoiceProfiles(private val prefs: SharedPreferences, private val owner: String) {
     private val json = Json { ignoreUnknownKeys = true }
-    private val selected = MutableStateFlow(load(VoiceProvider.fromId(prefs.getString("tts_engine", null))))
+    private val defaultProvider = if (owner == "jarvis") VoiceProvider.SPARK_OFFLINE else VoiceProvider.DEVICE
+    private val selected = MutableStateFlow(load(VoiceProvider.fromIdOrDefault(prefs.getString("tts_engine", null), defaultProvider)))
     val current = selected.asStateFlow()
 
     private fun slot(provider: VoiceProvider) = "speech_profile_" + provider.id
