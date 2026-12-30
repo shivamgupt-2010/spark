@@ -248,8 +248,11 @@ class SparkCatalogClient(
             }
             val rows = json.decodeFromString<List<SparkProfileDto>>(text)
             val row = rows.firstOrNull()
-                ?: SparkAccountUser(session.user.id, session.user.email, displayName, phone)
-            SparkAccountUser(row.id, row.email, row.displayName, row.phone)
+            if (row == null) {
+                SparkAccountUser(session.user.id, session.user.email, displayName, phone)
+            } else {
+                SparkAccountUser(row.id, row.email, row.displayName, row.phone)
+            }
         }
     }
 
