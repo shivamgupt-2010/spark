@@ -91,8 +91,8 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
         if (!manager.areNotificationsEnabled()) return false
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "App Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = L.updater.updateCheckWorker.notifiesWhenANewAntigemVersion
+            val channel = NotificationChannel(CHANNEL_ID, "Spark Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Notifies when a new Spark release is available"
             }
             context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
         }
@@ -106,9 +106,10 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notif_antigem)
-            .setContentTitle(L.updater.updateCheckWorker.updateAvailableVVersionname(info.versionName))
-            .setContentText(info.changelog.firstOrNull() ?: L.updater.updateCheckWorker.tapToUpdateAntigem)
+            .setContentTitle("Spark update available · v${info.versionName}")
+            .setContentText(info.changelog.firstOrNull() ?: "Tap to download and install Spark v${info.versionName}")
             .setStyle(NotificationCompat.BigTextStyle().bigText(info.changelog.joinToString("\n") { "• $it" }))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()

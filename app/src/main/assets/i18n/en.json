@@ -5328,7 +5328,7 @@
     "jarvis.settings.tonesWhenTheMicrophoneOpensAnd": "Tones when the microphone opens and closes",
     "jarvis.settings.speechRecognition": "Speech recognition",
     "jarvis.settings.sameAsAgent": "Same as agent",
-    "jarvis.settings.thisDeviceUsesAndroidsRecognizerAnd": "“This device” uses Android's recognizer and needs no sign-in. If the agent's dictation fails, Jarvis switches to the device for the rest of the session.",
+    "jarvis.settings.thisDeviceUsesAndroidsRecognizerAnd": "Jarvis Offline uses its own beep-free 16 kHz AudioRecord + Whisper EN+HI engine with zero OS beeps. Mobile SpeechRecognizer is only used if you explicitly allow fallback.",
     "jarvis.settings.languageEGEnHiEs": "Language (e.g. en, hi, es)",
     "jarvis.settings.voiceShortcuts": "Voice shortcuts",
     "jarvis.settings.yourOwnPhrasesThatActAt": "Your own phrases that act at once, without asking the model, when you say them on their own (optionally with “Jarvis” or “please”). There are none until you add them, so a plain “okay” or “stop” in a conversation always goes to Jarvis like anything else.",
@@ -5482,7 +5482,7 @@
     "jarvis.tileService.handsFree": "Hands-free",
     "jarvis.tileService.tapToTalk": "Tap to talk",
     "jarvis.tileService.off": "Off",
-    "jarvis.voice.theDevicesTextToSpeechIs": "The device's text-to-speech is not available.",
+    "jarvis.voice.theDevicesTextToSpeechIs": "Jarvis offline voice is not downloaded yet. Download an English or Hindi voice in Settings → Jarvis → Voice engine.",
     "jarvis.voice.noApiKeySetForThe": "No API key set for the online voice; using the device voice.",
     "local.chrootInstaller.essentials": "Essentials",
     "local.chrootInstaller.sudoCertificatesCurlWgetGitRipgrep": "sudo, certificates, curl, wget, git, ripgrep, procps, tzdata, nano, less, unzip: needed by the bridge and the agents",
@@ -10732,8 +10732,8 @@
     "privateSpace.quick.fingerprintFailed": "Couldn't turn fingerprint unlock on. {error}",
     "privateSpace.quick.pin": "Quick PIN",
     "privateSpace.quick.pinOffHint": {
-      "one": "6 or more digits on AntiGem's own keypad. After {count} wrong try the security chip deletes its key, for any app or tool.",
-      "other": "6 or more digits on AntiGem's own keypad. After {count} wrong tries the security chip deletes its key, for any app or tool."
+      "one": "6 or more digits on Spark's own keypad. After {count} wrong try the security chip deletes its key, for any app or tool.",
+      "other": "6 or more digits on Spark's own keypad. After {count} wrong tries the security chip deletes its key, for any app or tool."
     },
     "privateSpace.quick.pinOnHint": {
       "one": "On. The security chip allows {count} wrong try, then only the master password opens it.",
@@ -10784,8 +10784,8 @@
     },
     "privateSpace.lock.noticeTampered": "Fingerprint and PIN unlock were turned off: a Private Space key in the security chip was replaced outside Spark. Unlock with your master password. If you didn't do this, an app or AI agent on this phone is tampering with Private Space: make a new recovery key in settings, and check what your agents are allowed to run.",
     "privateSpace.lock.noticePinOutside": {
-      "one": "{count} PIN try was made outside AntiGem's PIN pad since your last PIN unlock. If it wasn't you, an app or AI agent on this phone is guessing your PIN: change your PIN and make a new recovery key in settings.",
-      "other": "{count} PIN tries were made outside AntiGem's PIN pad since your last PIN unlock. If it wasn't you, an app or AI agent on this phone is guessing your PIN: change your PIN and make a new recovery key in settings."
+      "one": "{count} PIN try was made outside Spark's PIN pad since your last PIN unlock. If it wasn't you, an app or AI agent on this phone is guessing your PIN: change your PIN and make a new recovery key in settings.",
+      "other": "{count} PIN tries were made outside Spark's PIN pad since your last PIN unlock. If it wasn't you, an app or AI agent on this phone is guessing your PIN: change your PIN and make a new recovery key in settings."
     },
     "privateSpace.lock.masterDue": {
       "one": "Your master password is asked every day so you don't forget it. Fingerprint and PIN work again after you enter it.",
@@ -13135,8 +13135,8 @@
     "teams.screen.routines": "Routines",
     "teams.needsUi.nameSuggestsARoutine": "{name} suggests a routine",
     "teams.needsUi.countThingsWaitFromBeforeAntigem": {
-      "one": "{count} thing waits from before AntiGem closed",
-      "other": "{count} things wait from before AntiGem closed"
+      "one": "{count} thing waits from before Spark closed",
+      "other": "{count} things wait from before Spark closed"
     },
     "teams.needsUi.nothingRunsByItselfAfterAntigem": "Nothing runs by itself after Spark restarts. Continue finishes it; Drop cancels it.",
     "teams.needsUi.continueText": "Continue",
@@ -13858,7 +13858,7 @@
     "settings.language.getMore": "Section title: community translations to download",
     "settings.language.sendGit": "Keep languages/{code}/<id>.json as it is: it is a file path",
     "onboarding.host.stepOfTotal": "Shown in capitals above each setup page, followed by the page's name",
-    "onboarding.linuxSetup.noServerText": "This phone can’t run AntiGem locally. To continue, connect a server or PC, or use a 64-bit phone.",
+    "onboarding.linuxSetup.noServerText": "This phone can’t run Spark locally. To continue, connect a server or PC, or use a 64-bit phone.",
     "donate.ask.pitch": "A momo is a Nepali dumpling: the joke is that donations buy the maintainer momos (the donation site is buymemomo.com). Keep the light, joking tone",
     "donate.ask.buyMomo": "Button that opens the donation page (buymemomo.com)",
     "donate.ask.brokeToo": "Joking answer to the donation request: never asks again",

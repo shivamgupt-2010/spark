@@ -215,6 +215,9 @@ internal fun Recognition() {
                             }
                             is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Downloading -> {
                                 Text("${(st.progress * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium)
+                                TextButton(onClick = { ai.antigem.data.jarvis.voice.JarvisVoiceModels.cancel(spec.id) }) {
+                                    Text("Cancel")
+                                }
                             }
                             is ai.antigem.data.jarvis.voice.JarvisVoiceModels.DownloadState.Extracting -> {
                                 Text("Unpacking…", style = MaterialTheme.typography.labelMedium)

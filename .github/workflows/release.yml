@@ -15,6 +15,8 @@ jobs:
   build-android:
     name: Android signed arm64 APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
       tag: ${{ steps.version.outputs.tag }}
 
@@ -128,22 +130,26 @@ jobs:
           path: output/*
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          name: ${{ steps.version.outputs.name }}
-          body: ${{ steps.version.outputs.changelog }}
-          prerelease: ${{ steps.version.outputs.prerelease }}
-          make_latest: ${{ steps.version.outputs.make_latest }}
-          generate_release_notes: true
-          files: output/*
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          TITLE: ${{ steps.version.outputs.name }}
+          NOTES: ${{ steps.version.outputs.changelog }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" output/* --repo "${{ github.repository }}" --clobber
+          else
+            EXTRA=""
+            if [ "$PRERELEASE" = "true" ]; then EXTRA="--prerelease"; fi
+            gh release create "$TAG" output/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "$TITLE" --notes "$NOTES" $EXTRA
+          fi
 
   build-desktop:
     name: Desktop v1 (${{ matrix.label }})
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
     continue-on-error: true
     needs: build-android
     strategy:

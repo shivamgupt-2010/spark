@@ -49,6 +49,15 @@ class SparkAgentBus(private val context: Context) {
         }.getOrDefault(emptyList()).sortedByDescending { it.createdAtMs }
     }
 
+    private fun writeAtomic(items: List<SparkAgentBusMessage>) {
+        val tmp = File(file.parentFile, "${file.name}.tmp")
+        tmp.writeText(json.encodeToString(items))
+        if (!tmp.renameTo(file)) {
+            file.writeText(tmp.readText())
+            tmp.delete()
+        }
+    }
+
     fun send(fromAgent: String, toAgent: String, taskTitle: String, body: String, hopCount: Int = 1): Result<SparkAgentBusMessage> = runCatching {
         require(fromAgent.isNotBlank() && toAgent.isNotBlank()) { "Choose sender and recipient agents" }
         require(body.isNotBlank()) { "Message cannot be empty" }
@@ -62,14 +71,14 @@ class SparkAgentBus(private val context: Context) {
         )
         synchronized(lock) {
             val next = (listOf(msg) + list()).take(MAX_MESSAGES)
-            file.writeText(json.encodeToString(next))
+            writeAtomic(next)
         }
         msg
     }
 
     fun markHandled(id: String) = synchronized(lock) {
         val next = list().map { if (it.id == id) it.copy(status = "handled") else it }
-        file.writeText(json.encodeToString(next))
+        writeAtomic(next)
     }
 
     fun clear() = synchronized(lock) {
@@ -214,8 +223,8 @@ class SparkConnectClient(
         entityId: String,
         payload: Map<String, String>
     ): Result<SparkSyncEvent> = runCatching {
-        val devJson = if (deviceId.isNullOrBlank()) "null" else json.encodeToString(deviceId)
-        val body = """{"user_id":${json.encodeToString(session.user.id)},"device_id":$devJson,"entity_type":${json.encodeToString(entityType)},"entity_id":${json.encodeToString(entityId)},"payload":${json.encodeToString(payload)}}"""
+        val devJson = if (deviceId.isNullOrBlank()) "null" else json.encodeToString(requireUuid(deviceId))
+        val body = """{"user_id":${json.encodeToString(requireUuid(session.user.id))},"device_id":$devJson,"entity_type":${json.encodeToString(entityType)},"entity_id":${json.encodeToString(entityId)},"payload":${json.encodeToString(payload)}}"""
         val req = Request.Builder().url("${base()}/rest/v1/spark_sync_events")
             .auth(session).header("Prefer", "return=representation")
             .post(body.toRequestBody(jsonType)).build()
@@ -289,8 +298,9 @@ class SparkConnectClient(
         bodyText: String
     ): Result<SparkA2AMessage> = runCatching {
         require(bodyText.isNotBlank()) { "Message cannot be empty" }
-        val devJson = if (deviceId.isNullOrBlank()) "null" else json.encodeToString(deviceId)
-        val body = """{"sender_user_id":${json.encodeToString(session.user.id)},"recipient_user_id":${json.encodeToString(recipientUserId)},"sender_device_id":$devJson,"from_agent":${json.encodeToString(fromAgent.take(60))},"to_agent":${json.encodeToString(toAgent.take(60))},"body":${json.encodeToString(bodyText.trim().take(4000))}}"""
+        val safeRecipient = requireUuid(recipientUserId)
+        val devJson = if (deviceId.isNullOrBlank()) "null" else json.encodeToString(requireUuid(deviceId))
+        val body = """{"sender_user_id":${json.encodeToString(requireUuid(session.user.id))},"recipient_user_id":${json.encodeToString(safeRecipient)},"sender_device_id":$devJson,"from_agent":${json.encodeToString(fromAgent.take(60))},"to_agent":${json.encodeToString(toAgent.take(60))},"body":${json.encodeToString(bodyText.trim().take(4000))}}"""
         val req = Request.Builder().url("${base()}/rest/v1/spark_a2a_messages")
             .auth(session).header("Prefer", "return=representation")
             .post(body.toRequestBody(jsonType)).build()

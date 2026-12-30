@@ -1,13 +1,13 @@
 {
-  "version_code": 6,
-  "version_name": "1.4.0",
+  "version_code": 7,
+  "version_name": "1.4.1",
   "min_supported_version_code": 0,
   "changelog": [
-    "Jarvis now has its own beep-free STT & TTS engine — completely independent of mobile SpeechRecognizer and TextToSpeech by default",
-    "Wake phrase ('Hey Jarvis') runs on continuous raw 16 kHz AudioRecord + adaptive noise-floor VAD with 500 ms pre-roll — zero Google/OEM start/stop beeps on any phone",
-    "Hybrid EN + HI (Hinglish) voice: download offline Whisper Tiny/Base STT and Piper English/Hindi neural TTS voices (int8, ~20 MB each) via sherpa-onnx, with automatic English ↔ Hindi voice switching for Devanagari text",
-    "Optional Cloud / Custom Whisper STT API (Groq, OpenAI, or self-hosted localhost server) with Android Keystore AES-256-GCM encrypted keys and HTTPS-only enforcement",
-    "Explicit opt-in toggles added for mobile SpeechRecognizer and TextToSpeech fallback (both OFF by default)"
+    "Auto-update notifications & launch-time update dialog are now active: Spark checks GitHub Releases directly (with exact size + SHA-256 verification via asset digest or SHA256SUMS.txt) and notifies every 12 hours when a new APK is released",
+    "Security hardening: Spark account tokens now fail closed (zero plaintext fallback), strict UUID validation across SparkConnectClient, kotlinx.serialization for auth payloads, fail-closed blocked-contact check in spark_a2a_send, persisted 30/hr rate limit, atomic SparkAgentBus writes, and pinned SHA-256 checksums for all 5 offline Piper EN+HI voice models",
+    "Added Cancel button for offline Whisper/Piper voice model downloads",
+    "Cleaned remaining AntiGem strings/folders/User-Agent across downloads (Downloads/Spark), exports, image viewer, browser MCP, updater notifications, and en.json",
+    "Fixed GitHub Actions release publishing permissions (403) using gh release create fallback"
   ],
   "is_critical": false
 }

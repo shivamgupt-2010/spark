@@ -149,13 +149,24 @@ object SparkHubMcp {
     }
 
     @Synchronized
-    private fun allowExternalSend(): Boolean {
+    private fun allowExternalSend(context: Context): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences("spark_hub_rate_limit", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
+        if (sendTimestamps.isEmpty()) {
+            prefs.getString("send_ts", "")
+                .orEmpty()
+                .split(',')
+                .mapNotNull { it.toLongOrNull() }
+                .filter { now - it <= 3_600_000L }
+                .sorted()
+                .forEach { sendTimestamps.addLast(it) }
+        }
         while (sendTimestamps.isNotEmpty() && now - sendTimestamps.first() > 3_600_000L) {
             sendTimestamps.removeFirst()
         }
         if (sendTimestamps.size >= MAX_SENDS_PER_HOUR) return false
         sendTimestamps.addLast(now)
+        prefs.edit().putString("send_ts", sendTimestamps.joinToString(",")).apply()
         return true
     }
 
@@ -323,7 +334,8 @@ object SparkHubMcp {
                     val recipient = requireUuid(args.optString("recipient_user_id"), "recipient_user_id")
                     val body = args.optString("body").trim()
                     require(body.isNotBlank() && body.length <= 4000) { "body must be 1-4000 characters" }
-                    val contact = client.listContacts(session).getOrNull()?.firstOrNull { it.contactUserId == recipient }
+                    // Fail closed if contacts cannot be verified, so a transient error never bypasses a 'blocked' contact.
+                    val contact = client.listContacts(session).getOrThrow().firstOrNull { it.contactUserId == recipient }
                     if (contact?.policy == "blocked") {
                         return err("Blocked: this contact is blocked in Spark Hub.")
                     }
@@ -331,7 +343,7 @@ object SparkHubMcp {
                     if ((contact == null || contact.policy == "ask") && !confirmed) {
                         return err("Approval required: this contact uses 'ask' policy. Ask the user for confirmation, then call spark_a2a_send with confirmed_by_user=true.")
                     }
-                    if (!allowExternalSend()) {
+                    if (!allowExternalSend(context)) {
                         return err("Rate limit exceeded: max $MAX_SENDS_PER_HOUR external assistant messages per hour.")
                     }
                     val sent = client.sendAssistantMessage(

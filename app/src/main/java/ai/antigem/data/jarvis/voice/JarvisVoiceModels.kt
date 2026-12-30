@@ -18,6 +18,8 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
@@ -39,7 +41,8 @@ object JarvisVoiceModels {
         val title: String,
         val subtitle: String,
         val sizeMb: Int,
-        val url: String
+        val url: String,
+        val sha256: String? = null
     )
 
     sealed class DownloadState {
@@ -79,7 +82,8 @@ object JarvisVoiceModels {
             title = "Amy · English (US)",
             subtitle = "Warm natural female neural voice (int8 offline)",
             sizeMb = 20,
-            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium-int8.tar.bz2"
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium-int8.tar.bz2",
+            sha256 = "bd23c0aa629eb3719448582f45ede49e8fa6a679061fed5eab16a6a6fd8e7e82"
         ),
         ModelSpec(
             id = "piper_en_lessac",
@@ -88,7 +92,8 @@ object JarvisVoiceModels {
             title = "Lessac · English (US)",
             subtitle = "Crisp clear assistant neural voice (int8 offline)",
             sizeMb = 20,
-            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-medium-int8.tar.bz2"
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-medium-int8.tar.bz2",
+            sha256 = "f1c6d0295cf16087b05f80fdca5b44daca5cd78e2c425d419a42ba34929805f9"
         ),
         ModelSpec(
             id = "piper_hi_priyamvada",
@@ -97,7 +102,8 @@ object JarvisVoiceModels {
             title = "Priyamvada · Hindi (India)",
             subtitle = "Clear natural Hindi female neural voice (int8 offline)",
             sizeMb = 20,
-            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-priyamvada-medium-int8.tar.bz2"
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-priyamvada-medium-int8.tar.bz2",
+            sha256 = "2997c7bbc211e524af83dfdffe7712942f10bd76c079a526af2e09d1f36a92f2"
         ),
         ModelSpec(
             id = "piper_hi_rohan",
@@ -106,7 +112,8 @@ object JarvisVoiceModels {
             title = "Rohan · Hindi (India)",
             subtitle = "Clear natural Hindi male neural voice (int8 offline)",
             sizeMb = 20,
-            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-rohan-medium-int8.tar.bz2"
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-rohan-medium-int8.tar.bz2",
+            sha256 = "b306822fe16516d3c882e070a7205d781524bd9e8f2d121c3da3e504afe20e05"
         ),
         ModelSpec(
             id = "piper_hi_pratham",
@@ -115,7 +122,8 @@ object JarvisVoiceModels {
             title = "Pratham · Hindi (India)",
             subtitle = "Deep Hindi male neural voice (int8 offline)",
             sizeMb = 20,
-            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-pratham-medium-int8.tar.bz2"
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-pratham-medium-int8.tar.bz2",
+            sha256 = "20f568c56207c13b9a0d9478aec8b7d1449122e618aeebc7211f6abc942b58b7"
         )
     )
 
@@ -134,7 +142,12 @@ object JarvisVoiceModels {
     val states: StateFlow<Map<String, DownloadState>> = _states.asStateFlow()
 
     private val downloadMutex = Mutex()
+    private val activeCalls = ConcurrentHashMap<String, okhttp3.Call>()
     private val safeId = Regex("^[a-z0-9_]+$")
+
+    fun cancel(id: String) {
+        activeCalls.remove(id)?.cancel()
+    }
 
     fun spec(id: String): ModelSpec? = ALL_MODELS.firstOrNull { it.id == id }
 
@@ -200,29 +213,46 @@ object JarvisVoiceModels {
                 setState(id, DownloadState.Downloading(0f, 0L, spec.sizeMb * 1024L * 1024L))
 
                 val req = Request.Builder().url(spec.url).header("User-Agent", "Spark-Android").build()
-                http.newCall(req).execute().use { resp ->
-                    if (!resp.isSuccessful) error("Download failed (HTTP ${resp.code})")
-                    val body = resp.body ?: error("Empty response body")
-                    val total = body.contentLength().takeIf { it > 0 } ?: (spec.sizeMb * 1024L * 1024L)
-                    if (total > MAX_ARCHIVE_BYTES) error("Archive exceeds safety limit")
-                    body.byteStream().use { input ->
-                        FileOutputStream(archiveFile).use { out ->
-                            val buf = ByteArray(32 * 1024)
-                            var readTotal = 0L
-                            var lastEmit = 0L
-                            while (true) {
-                                val r = input.read(buf)
-                                if (r <= 0) break
-                                readTotal += r
-                                if (readTotal > MAX_ARCHIVE_BYTES) error("Archive exceeds safety limit")
-                                out.write(buf, 0, r)
-                                val now = System.currentTimeMillis()
-                                if (now - lastEmit > 150) {
-                                    lastEmit = now
-                                    setState(id, DownloadState.Downloading((readTotal.toFloat() / total.coerceAtLeast(1L)).coerceIn(0f, 1f), readTotal, total))
+                val call = http.newCall(req)
+                activeCalls[id] = call
+                val digest = MessageDigest.getInstance("SHA-256")
+                try {
+                    call.execute().use { resp ->
+                        if (!resp.isSuccessful) error("Download failed (HTTP ${resp.code})")
+                        val body = resp.body ?: error("Empty response body")
+                        val total = body.contentLength().takeIf { it > 0 } ?: (spec.sizeMb * 1024L * 1024L)
+                        if (total > MAX_ARCHIVE_BYTES) error("Archive exceeds safety limit")
+                        body.byteStream().use { input ->
+                            FileOutputStream(archiveFile).use { out ->
+                                val buf = ByteArray(32 * 1024)
+                                var readTotal = 0L
+                                var lastEmit = 0L
+                                while (true) {
+                                    val r = input.read(buf)
+                                    if (r <= 0) break
+                                    readTotal += r
+                                    if (readTotal > MAX_ARCHIVE_BYTES) error("Archive exceeds safety limit")
+                                    digest.update(buf, 0, r)
+                                    out.write(buf, 0, r)
+                                    val now = System.currentTimeMillis()
+                                    if (now - lastEmit > 150) {
+                                        lastEmit = now
+                                        setState(id, DownloadState.Downloading((readTotal.toFloat() / total.coerceAtLeast(1L)).coerceIn(0f, 1f), readTotal, total))
+                                    }
                                 }
                             }
                         }
+                    }
+                } finally {
+                    activeCalls.remove(id)
+                }
+
+                // Verify pinned SHA-256 checksum when available (all official Piper voices are pinned)
+                val expectedSha = spec.sha256
+                if (!expectedSha.isNullOrBlank()) {
+                    val actualSha = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
+                    if (!actualSha.equals(expectedSha, ignoreCase = true)) {
+                        error("Checksum verification failed — please retry the download.")
                     }
                 }
 

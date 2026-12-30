@@ -8,8 +8,12 @@ import android.os.Build
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -134,21 +138,26 @@ class SparkCatalogClient(
     }
 
     fun signUp(email: String, password: String, displayName: String): Result<SparkSession> {
-        val body = buildString {
-            append("{\"email\":\"").append(email.jsonEscape()).append("\",")
-            append("\"password\":\"").append(password.jsonEscape()).append("\",")
-            append("\"data\":{\"display_name\":\"").append(displayName.jsonEscape()).append("\"}}")
-        }
+        val body = buildJsonObject {
+            put("email", email)
+            put("password", password)
+            putJsonObject("data") { put("display_name", displayName) }
+        }.toString()
         return authRequest("/auth/v1/signup", body)
     }
 
     fun signIn(email: String, password: String): Result<SparkSession> {
-        val body = "{\"email\":\"" + email.jsonEscape() + "\",\"password\":\"" + password.jsonEscape() + "\"}"
+        val body = buildJsonObject {
+            put("email", email)
+            put("password", password)
+        }.toString()
         return authRequest("/auth/v1/token?grant_type=password", body)
     }
 
     fun refresh(session: SparkSession): Result<SparkSession> {
-        val body = "{\"refresh_token\":\"" + session.refreshToken.jsonEscape() + "\"}"
+        val body = buildJsonObject {
+            put("refresh_token", session.refreshToken)
+        }.toString()
         return runCatching {
             val request = Request.Builder().url(base() + "/auth/v1/token?grant_type=refresh_token")
                 .header("apikey", apiKey).header("Content-Type", "application/json")
@@ -222,11 +231,10 @@ class SparkCatalogClient(
     }
 
     fun updateProfile(session: SparkSession, displayName: String, phone: String?): Result<SparkAccountUser> = runCatching {
-        val body = buildString {
-            append("{\"display_name\":\"").append(displayName.jsonEscape()).append("\",\"phone\":")
-            if (phone.isNullOrBlank()) append("null") else append("\"").append(phone.jsonEscape()).append("\"")
-            append("}")
-        }
+        val body = buildJsonObject {
+            put("display_name", displayName)
+            if (phone.isNullOrBlank()) put("phone", JsonNull) else put("phone", phone)
+        }.toString()
         val url = "${base()}/rest/v1/profiles?id=eq.${session.user.id.urlEncode()}"
         val request = Request.Builder().url(url)
             .header("apikey", apiKey)
@@ -402,18 +410,14 @@ class SparkAccountStore(context: Context) {
     }
 
     fun save(session: SparkSession) {
-        val encAccess = runCatching { encrypt(session.accessToken) }.getOrNull()
-        val encRefresh = runCatching { encrypt(session.refreshToken) }.getOrNull()
+        // Fail closed: never persist session tokens in plaintext SharedPreferences.
+        val encAccess = encrypt(session.accessToken)
+        val encRefresh = encrypt(session.refreshToken)
         prefs.edit().apply {
-            if (encAccess != null && encRefresh != null) {
-                putString("enc_access_token", encAccess)
-                putString("enc_refresh_token", encRefresh)
-                remove("access_token")
-                remove("refresh_token")
-            } else {
-                putString("access_token", session.accessToken)
-                putString("refresh_token", session.refreshToken)
-            }
+            putString("enc_access_token", encAccess)
+            putString("enc_refresh_token", encRefresh)
+            remove("access_token")
+            remove("refresh_token")
             putLong("expires_at", session.expiresAt)
             putString("user_id", session.user.id)
             putString("email", session.user.email)
