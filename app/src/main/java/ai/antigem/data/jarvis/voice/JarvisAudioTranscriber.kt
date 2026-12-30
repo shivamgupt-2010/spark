@@ -173,7 +173,7 @@ class JarvisAudioTranscriber(
 
                 // Adaptive noise-floor VAD (no fixed threshold that breaks in loud rooms or quiet mics)
                 peak = max(rms, peak * 0.992f)
-                val threshold = max(0.018f, noiseFloor + max(0.012f, noiseSpread * 3.2f, (peak - noiseFloor) * 0.22f))
+                val threshold = max(0.018f, noiseFloor + maxOf(0.012f, noiseSpread * 3.2f, (peak - noiseFloor) * 0.22f))
                 val voiced = rms > threshold
                 if (!inSpeech) {
                     if (rms < noiseFloor) noiseFloor += (rms - noiseFloor) * 0.25f
