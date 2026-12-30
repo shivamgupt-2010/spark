@@ -430,7 +430,11 @@ class OpenCodeTranscript(var sessionId: String = "") {
             "session.execution.started" -> { isTurnActive = true; retryNotice = null; retries = 0 }
             "session.execution.succeeded", "session.idle" -> endTurn(null)
             "session.execution.interrupted" -> endTurn(null)
-            "session.execution.failed" -> endTurn(d.o("error"))
+            "session.execution.failed" -> {
+                val errObj = d.o("error")
+                ai.antigem.data.spark.SparkQuotaPrompt.triggerIfQuotaExceeded(errObj?.str("message"))
+                endTurn(errObj)
+            }
             "session.inbox.enqueued" -> {
                 val id = d.str("inboxID") ?: return false
                 val item = d.o("item")
@@ -472,7 +476,10 @@ class OpenCodeTranscript(var sessionId: String = "") {
             }
             "session.step.failed" -> {
                 val msg = messages[d.str("assistantMessageID")] ?: return false
-                d.o("error")?.let { setError(msg, it) }
+                d.o("error")?.let {
+                    setError(msg, it)
+                    ai.antigem.data.spark.SparkQuotaPrompt.triggerIfQuotaExceeded(msg.error)
+                }
                 msg.parts.forEach { it.streaming = false }
             }
             "session.text.started", "session.text.delta", "session.text.ended",

@@ -174,7 +174,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Spark"
-            packageVersion = "1.2.1"
+            packageVersion = "1.3.0"
             description = "Spark — AI agent workspace"
             macOS {
                 bundleID = "ai.sparkai.desktop"

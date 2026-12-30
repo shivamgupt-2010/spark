@@ -157,6 +157,12 @@ class SparkConnectClient(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val jsonType = "application/json".toMediaType()
+    private val uuidRegex = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+    private fun requireUuid(id: String): String {
+        val clean = id.trim()
+        require(uuidRegex.matches(clean)) { "Invalid identifier" }
+        return clean
+    }
     private fun base(): String = endpoint.trimEnd('/')
     fun isConfigured(): Boolean = endpoint.startsWith("https://") && apiKey.isNotBlank()
 
@@ -178,10 +184,11 @@ class SparkConnectClient(
         check(isConfigured()) { "Spark backend is not configured" }
         val cleanName = name.trim().ifBlank { "Spark Device" }.take(80)
         if (!existingId.isNullOrBlank()) {
+            val safeId = requireUuid(existingId)
             val nowIso = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
                 .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date())
             val body = """{"device_name":${json.encodeToString(cleanName)},"last_seen_at":"$nowIso"}"""
-            val req = Request.Builder().url("${base()}/rest/v1/spark_devices?id=eq.$existingId")
+            val req = Request.Builder().url("${base()}/rest/v1/spark_devices?id=eq.$safeId")
                 .auth(session).header("Prefer", "return=representation")
                 .patch(body.toRequestBody(jsonType)).build()
             val updated = json.decodeFromString<List<SparkDevice>>(execute(req))
@@ -252,14 +259,17 @@ class SparkConnectClient(
     }
 
     fun updateContactPolicy(session: SparkSession, contactId: String, policy: String): Result<Unit> = runCatching {
+        val safeId = requireUuid(contactId)
+        require(policy in setOf("ask", "auto", "blocked")) { "Invalid policy" }
         val body = """{"policy":${json.encodeToString(policy)}}"""
-        val req = Request.Builder().url("${base()}/rest/v1/spark_a2a_contacts?id=eq.$contactId")
+        val req = Request.Builder().url("${base()}/rest/v1/spark_a2a_contacts?id=eq.$safeId")
             .auth(session).patch(body.toRequestBody(jsonType)).build()
         execute(req)
     }
 
     fun removeContact(session: SparkSession, contactId: String): Result<Unit> = runCatching {
-        val req = Request.Builder().url("${base()}/rest/v1/spark_a2a_contacts?id=eq.$contactId")
+        val safeId = requireUuid(contactId)
+        val req = Request.Builder().url("${base()}/rest/v1/spark_a2a_contacts?id=eq.$safeId")
             .auth(session).delete().build()
         execute(req)
     }

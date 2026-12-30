@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.DeveloperMode
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Translate
@@ -170,6 +171,8 @@ fun OpenCodeMcpPage(backend: OpenCodeChatBackend, onOpenRea: () -> Unit = {}, on
             L.common.language, L.opencode.mcp.translateTheAppAddLanguages, Icons.Outlined.Translate, local(bridge.LANGUAGE_MCP_NAME, "/language")),
         OpenCodeMcpPreset(Modifier.searchableSetting(SettingsSection.OPENCODE_PAGE, L.pets.packs.mcpTitle, page = "MCP"),
             L.pets.packs.mcpTitle, L.pets.packs.mcpSub, Icons.Outlined.Pets, local(bridge.PET_MCP_NAME, "/pet")),
+        OpenCodeMcpPreset(Modifier,
+            "Spark Hub MCP", "Agent bus, device sync & friend assistant chat (Spark ID)", Icons.Outlined.Hub, local(bridge.SPARK_HUB_MCP_NAME, "/spark_hub")),
         OpenCodeMcpPreset(Modifier.searchableSetting(SettingsSection.OPENCODE_PAGE, L.common.stitch, page = "MCP"),
             L.common.stitch, L.opencode.mcp.googleStitchUiDesignApiKey, Icons.Outlined.Palette,
             McpDraft(name = "stitch", url = "https://stitch.googleapis.com/mcp", headers = "X-Goog-Api-Key: ")),

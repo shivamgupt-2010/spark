@@ -145,7 +145,11 @@ private fun StoreScreen(catalogUrl: String, onBack: () -> Unit) {
                 title = {
                     Column {
                         Text(L.miniapps.miniAppStoreActivity.getMiniApps, modifier = Modifier.semantics { heading() })
-                        Text(catalog?.name ?: MiniAppStore.REPO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            ai.antigem.domain.model.ShivModelBranding.sanitizeMarketplaceText(catalog?.name ?: "Spark · Shiv Marketplace"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L.common.back) } },
@@ -243,7 +247,11 @@ private fun StoreCard(e: MiniAppStore.Entry, state: MiniAppStore.State, detail: 
                     }
                 }
             }
-            if (e.description.isNotBlank()) Text(e.description, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 10.dp))
+            if (e.description.isNotBlank()) Text(
+                ai.antigem.domain.model.ShivModelBranding.sanitizeMarketplaceText(e.description),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 10.dp)
+            )
             if (perms.isNotEmpty()) Text(L.miniapps.miniAppStoreActivity.asksForValue(perms.joinToString(", ")), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             val note = when (state) {

@@ -4052,6 +4052,11 @@ fun ChatScreen(
         )
     }
 
+    // Quota exceeded prompt -> Shiv Plus (paid plans starting February 2027)
+    ai.antigem.ui.spark.SparkQuotaDialogHost(
+        onOpenStore = { navigation.settings(SettingsLaunch(SettingsSection.SPARK_STORE)) }
+    )
+
     // Shared Conversation Viewer Modal (.antigem / .jsonl shared chats)
     sharedConversationPreview?.let { previewData ->
         SharedChatViewerModal(

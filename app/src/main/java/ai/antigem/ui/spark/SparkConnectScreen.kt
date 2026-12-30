@@ -199,6 +199,18 @@ internal fun SparkConnectScreen() {
             // ---------------- Tab 0: On-Device Agent <-> Agent ----------------
             0 -> {
                 item {
+                    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = shape, modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("AI Model Access Active · spark_hub_mcp", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text(
+                                "Enable \"Spark Hub MCP\" in Settings → Agents → ShivAI → MCP to let AI models send handoffs, sync devices, and message friends' assistants securely (11 tools, consent & prompt-injection protected).",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+                }
+                item {
                     ElevatedCard(shape = shape, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

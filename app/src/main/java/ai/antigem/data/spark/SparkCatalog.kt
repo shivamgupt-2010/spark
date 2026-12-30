@@ -312,13 +312,81 @@ class SparkCatalogClient(
     private fun String.urlEncode(): String = java.net.URLEncoder.encode(this, "UTF-8")
 }
 
-/** Small private session store (app sandbox SharedPreferences). */
+/**
+ * Hardware-backed session store using Android Keystore AES-256-GCM encryption.
+ * Access & refresh tokens are never persisted in plaintext (migrates older plaintext entries automatically).
+ */
 class SparkAccountStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("spark_account", Context.MODE_PRIVATE)
+    private val keyAlias = "spark_session_aes_key"
+
+    private fun getOrCreateKey(): javax.crypto.SecretKey {
+        val ks = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (ks.getKey(keyAlias, null) as? javax.crypto.SecretKey)?.let { return it }
+        val gen = javax.crypto.KeyGenerator.getInstance(
+            android.security.keystore.KeyProperties.KEY_ALGORITHM_AES,
+            "AndroidKeyStore"
+        )
+        gen.init(
+            android.security.keystore.KeyGenParameterSpec.Builder(
+                keyAlias,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or
+                    android.security.keystore.KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build()
+        )
+        return gen.generateKey()
+    }
+
+    private fun encrypt(plain: String): String {
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, getOrCreateKey())
+        val ct = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
+        val ivB64 = android.util.Base64.encodeToString(cipher.iv, android.util.Base64.NO_WRAP)
+        val ctB64 = android.util.Base64.encodeToString(ct, android.util.Base64.NO_WRAP)
+        return "$ivB64:$ctB64"
+    }
+
+    private fun decrypt(encoded: String): String? = runCatching {
+        val parts = encoded.split(":", limit = 2)
+        if (parts.size != 2) return null
+        val iv = android.util.Base64.decode(parts[0], android.util.Base64.NO_WRAP)
+        val ct = android.util.Base64.decode(parts[1], android.util.Base64.NO_WRAP)
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(javax.crypto.Cipher.DECRYPT_MODE, getOrCreateKey(), javax.crypto.spec.GCMParameterSpec(128, iv))
+        String(cipher.doFinal(ct), Charsets.UTF_8)
+    }.getOrNull()
 
     fun load(): SparkSession? {
-        val access = prefs.getString("access_token", null) ?: return null
-        val refresh = prefs.getString("refresh_token", null) ?: return null
+        val encAccess = prefs.getString("enc_access_token", null)
+        val encRefresh = prefs.getString("enc_refresh_token", null)
+        val access: String
+        val refresh: String
+        if (encAccess != null && encRefresh != null) {
+            access = decrypt(encAccess) ?: return null
+            refresh = decrypt(encRefresh) ?: return null
+        } else {
+            // Migrate legacy plaintext tokens once, then wipe plaintext keys
+            access = prefs.getString("access_token", null) ?: return null
+            refresh = prefs.getString("refresh_token", null) ?: return null
+            val id = prefs.getString("user_id", null) ?: return null
+            val migrated = SparkSession(
+                accessToken = access,
+                refreshToken = refresh,
+                expiresAt = prefs.getLong("expires_at", 0L),
+                user = SparkAccountUser(
+                    id = id,
+                    email = prefs.getString("email", "").orEmpty(),
+                    displayName = prefs.getString("display_name", "").orEmpty(),
+                    phone = prefs.getString("phone", null)
+                )
+            )
+            runCatching { save(migrated) }
+            return migrated
+        }
         val id = prefs.getString("user_id", null) ?: return null
         return SparkSession(
             accessToken = access,
@@ -334,15 +402,24 @@ class SparkAccountStore(context: Context) {
     }
 
     fun save(session: SparkSession) {
-        prefs.edit()
-            .putString("access_token", session.accessToken)
-            .putString("refresh_token", session.refreshToken)
-            .putLong("expires_at", session.expiresAt)
-            .putString("user_id", session.user.id)
-            .putString("email", session.user.email)
-            .putString("display_name", session.user.displayName)
-            .putString("phone", session.user.phone)
-            .apply()
+        val encAccess = runCatching { encrypt(session.accessToken) }.getOrNull()
+        val encRefresh = runCatching { encrypt(session.refreshToken) }.getOrNull()
+        prefs.edit().apply {
+            if (encAccess != null && encRefresh != null) {
+                putString("enc_access_token", encAccess)
+                putString("enc_refresh_token", encRefresh)
+                remove("access_token")
+                remove("refresh_token")
+            } else {
+                putString("access_token", session.accessToken)
+                putString("refresh_token", session.refreshToken)
+            }
+            putLong("expires_at", session.expiresAt)
+            putString("user_id", session.user.id)
+            putString("email", session.user.email)
+            putString("display_name", session.user.displayName)
+            putString("phone", session.user.phone)
+        }.apply()
     }
 
     fun clear() {

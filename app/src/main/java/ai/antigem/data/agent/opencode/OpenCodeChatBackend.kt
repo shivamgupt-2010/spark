@@ -568,7 +568,11 @@ class OpenCodeChatBackend(
                         customProviderTimeouts = list.filter { it.timeout_sec > 0 }.associate { it.id to it.timeout_sec }
                     }
                     val providerNames = client.get("/provider").getOrNull().obj().a("data").orEmpty()
-                        .mapNotNull { p -> p.obj()?.let { OpenCodeProviderInfo(it.str("id") ?: return@mapNotNull null, it.str("name") ?: it.str("id")!!) } }
+                        .mapNotNull { p -> p.obj()?.let {
+                            val pid = it.str("id") ?: return@mapNotNull null
+                            val rawName = it.str("name") ?: pid
+                            OpenCodeProviderInfo(pid, ai.antigem.domain.model.ShivModelBranding.providerName(rawName))
+                        } }
                     if (providerNames.isNotEmpty() || attempt == 3) _providers.value = providerNames
                     val names = providerNames.associate { it.id to it.name }
                     val default = client.get("/model/default").getOrNull().obj().o("data")
@@ -590,7 +594,7 @@ class OpenCodeChatBackend(
                                     m.str("name") ?: m.str("id").orEmpty()
                                 ),
                                 description = buildString {
-                                    append(names[provider] ?: provider)
+                                    append(ai.antigem.domain.model.ShivModelBranding.providerName(names[provider] ?: provider))
                                     m.o("limit").long("context")?.takeIf { it > 0 }?.let { append(L.agent.openCodeChatBackend.valueKContext(it / 1000)) }
                                     if (free) append(L.agent.openCodeChatBackend.free)
                                 },

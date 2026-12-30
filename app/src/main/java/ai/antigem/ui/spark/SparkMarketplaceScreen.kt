@@ -419,7 +419,7 @@ internal fun SparkMarketplaceScreen() {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("Spark Free", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Free for everyone in V1.",
+                            "Free for everyone in V1. Paid plans (including Shiv Plus for extended credits) start from February 2027.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

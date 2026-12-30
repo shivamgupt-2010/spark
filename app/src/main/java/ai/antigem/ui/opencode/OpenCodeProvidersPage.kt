@@ -192,7 +192,7 @@ fun OpenCodeProvidersPage(backend: OpenCodeChatBackend) {
         connected.forEach { integ ->
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(integ.name, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, modifier = Modifier.weight(1f))
+                Text(ai.antigem.domain.model.ShivModelBranding.providerName(integ.name), fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, modifier = Modifier.weight(1f))
                 TextButton(onClick = { signingIn = integ }) { Text(L.opencode.providers.addAccount, fontSize = 12.sp) }
             }
             val creds = credentials.filter { it.integrationId == integ.id }
@@ -557,7 +557,7 @@ private fun AllProvidersSheet(list: List<OpenCodeAuth.Integration>, onDismiss: (
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(integ.name, fontSize = 14.sp)
+                            Text(ai.antigem.domain.model.ShivModelBranding.providerName(integ.name), fontSize = 14.sp)
                             Text(
                                 integ.signInMethods.joinToString(" · ") { m ->
                                     when { m.isKey -> "key"; m.isExternal -> L.opencode.providers.serverLogin; else -> L.opencode.providers.signIn }
@@ -637,7 +637,7 @@ private fun ProviderSignInSheet(backend: OpenCodeChatBackend, integ: OpenCodeAut
                 ai.antigem.ui.agents.AgentMark(ai.antigem.domain.model.AgentKind.OPENCODE, size = 36.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(integ.name, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text(ai.antigem.domain.model.ShivModelBranding.providerName(integ.name), fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Text(if (integ.connected) L.opencode.providers.addAnotherAccount else L.opencode.providers.connectYourAccount, fontSize = 12.sp, color = OpenCodeAccent)
                 }
             }
