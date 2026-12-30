@@ -145,7 +145,7 @@ internal fun Recognition() {
     LaunchedEffect(Unit) { ai.antigem.data.jarvis.voice.JarvisVoiceModels.refreshStates(context) }
 
     SettingsCardRow {
-        SearchableSetting(SettingsSection.JARVIS_RECOGNITION, L.jarvis.settings.speechRecognition, hint = "Jarvis uses its own beep-free AudioRecord engine instead of mobile SpeechRecognizer.", keywords = "stt transcription dictation whisper offline beep") {
+        SearchableSetting(SettingsSection.JARVIS_RECOGNITION, L.jarvis.settings.speechRecognition, keywords = "stt transcription dictation whisper offline beep") {
             SettingsChoice(
                 L.jarvis.settings.speechRecognition,
                 engine,
@@ -180,19 +180,12 @@ internal fun Recognition() {
             }
         }
         SettingsRule()
-        SearchableSetting(
-            SettingsSection.JARVIS_RECOGNITION,
+        SettingsSwitch(
             "Allow mobile SpeechRecognizer fallback",
-            hint = "Off by default. Turn on only if you want Jarvis to fall back to the phone's recognizer (may beep).",
-            keywords = "fallback mobile android beep"
-        ) {
-            SettingsSwitch(
-                "Allow mobile SpeechRecognizer fallback",
-                allowFallback,
-                P.allowDeviceSttFallback::set,
-                hint = "Off by default to stay beep-free and independent of mobile STT."
-            )
-        }
+            allowFallback,
+            P.allowDeviceSttFallback::set,
+            hint = "Off by default to stay beep-free and independent of mobile STT (mobile recognizer may play OS beeps)."
+        )
     }
 
     if (engine == "spark_local" || engine == "auto") {

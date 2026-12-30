@@ -20,19 +20,12 @@ internal fun VoiceOutput(open: (SettingsSection) -> Unit) {
             SettingsSwitch(L.jarvis.settings.quietMode, P.quietMode.state.collectAsState().value, P.quietMode::set, hint = L.jarvis.settings.jarvisShowsItsAnswersOnThe)
         }
         SettingsRule()
-        SearchableSetting(
-            SettingsSection.JARVIS_VOICE,
+        SettingsSwitch(
             "Allow mobile TextToSpeech fallback",
-            hint = "Off by default. Turn on only if you want Jarvis to fall back to the phone's TTS engine when its own voice fails.",
-            keywords = "fallback mobile android tts"
-        ) {
-            SettingsSwitch(
-                "Allow mobile TextToSpeech fallback",
-                P.allowDeviceTtsFallback.state.collectAsState().value,
-                P.allowDeviceTtsFallback::set,
-                hint = "Off by default to stay independent of mobile TTS."
-            )
-        }
+            P.allowDeviceTtsFallback.state.collectAsState().value,
+            P.allowDeviceTtsFallback::set,
+            hint = "Off by default to stay independent of mobile TTS."
+        )
     }
     val voice by P.voices.current.collectAsState()
     VoiceTest(P.voices, voice, P.ttsRate.state.collectAsState().value, P.ttsPitch.state.collectAsState().value,
