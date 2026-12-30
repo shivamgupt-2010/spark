@@ -71,6 +71,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -116,7 +117,7 @@ internal fun WelcomeStep(updateInfo: AppUpdateInfo?, onOpenUpdate: () -> Unit, o
         WelcomeLogo()
         Spacer(Modifier.height(16.dp))
         Text(
-            L.onboarding.steps.welcomeTitle,
+            stringResource(ai.antigem.R.string.app_name),
             fontSize = 30.sp,
             lineHeight = 36.sp,
             letterSpacing = (-.65).sp,
@@ -127,7 +128,7 @@ internal fun WelcomeStep(updateInfo: AppUpdateInfo?, onOpenUpdate: () -> Unit, o
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            L.onboarding.steps.welcomeSubtitle,
+            "A focused AI coding workspace with ShivAI agents, a Linux terminal, projects and Jarvis voice control.",
             fontSize = 15.sp,
             lineHeight = 21.sp,
             textAlign = TextAlign.Center,
@@ -140,11 +141,11 @@ internal fun WelcomeStep(updateInfo: AppUpdateInfo?, onOpenUpdate: () -> Unit, o
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, SetupShape)
                 .padding(16.dp)
         ) {
-            FeatureRow(Icons.Outlined.SmartToy, L.onboarding.steps.featureAgentsTitle, L.onboarding.steps.featureAgentsText)
+            FeatureRow(Icons.Outlined.SmartToy, "ShivAI agents", "Choose the coding agents and models you want to use.")
             Spacer(Modifier.height(14.dp))
-            FeatureRow(Icons.Outlined.Terminal, L.onboarding.steps.featureLinuxTitle, L.onboarding.steps.featureLinuxText)
+            FeatureRow(Icons.Outlined.Terminal, "Local coding tools", "Download the Linux environment or connect to a PC/server.")
             Spacer(Modifier.height(14.dp))
-            FeatureRow(Icons.Outlined.Tune, L.onboarding.steps.featureChoiceTitle, L.onboarding.steps.featureChoiceText)
+            FeatureRow(Icons.Outlined.Tune, "Your setup", "Choose permissions, appearance, agents and safety options.")
         }
         AnimatedVisibility(visible = suggestion != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             val pack = suggestion

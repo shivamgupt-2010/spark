@@ -3749,7 +3749,7 @@ fun ChatScreen(
                             (isClaudeChat || isOpenCodeChat || isCodexChat) && action.type == MessageActionType.EDIT ->
                                 L.chat.screen.thisChatGoesBackToRight
                             isClaudeChat || isOpenCodeChat || isCodexChat ->
-                                L.chat.screen.thisChatGoesBackToRight2(if (isOpenCodeChat) "OpenCode" else if (isCodexChat) L.chat.screen.codex else L.chat.screen.claude)
+                                L.chat.screen.thisChatGoesBackToRight2(if (isOpenCodeChat) "ShivAI" else if (isCodexChat) L.chat.screen.codex else L.chat.screen.claude)
                             action.type == MessageActionType.EDIT ->
                                 L.chat.screen.editingThisMessageWillDeleteThe
                             else ->

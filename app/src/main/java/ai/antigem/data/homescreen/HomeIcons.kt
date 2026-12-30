@@ -34,7 +34,7 @@ object HomeIcons {
     fun agentLabel(agent: AgentKind): String = when (agent) {
         AgentKind.AGY -> "Antigravity"
         AgentKind.CLAUDE -> "Claude Code"
-        AgentKind.OPENCODE -> "OpenCode"
+        AgentKind.OPENCODE -> "ShivAI"
         AgentKind.CODEX -> "Codex"
         AgentKind.LOCAL -> "On-device"
         AgentKind.DSH -> "DeepSeek Harness"

@@ -30,6 +30,17 @@ plugins {
 // (src/abi/<abi>/assets) and the native libraries packaged.
 val targetAbi = releaseConfig.targetAbi
 val isX86 = releaseConfig.isX86
+val sparkMarketplaceUrl = providers.gradleProperty("sparkMarketplaceUrl").orNull?.trim().orEmpty()
+// Supabase (Spark App Store V1). Supplied via Gradle properties or env/CI secrets; RLS guards every row.
+val sparkUpdateFeedUrl = providers.gradleProperty("sparkUpdateFeedUrl").orNull?.trim()
+    ?: System.getenv("SPARK_UPDATE_FEED_URL")?.trim().orEmpty()
+val sparkUpdateRepo = providers.gradleProperty("sparkUpdateRepo").orNull?.trim()?.ifEmpty { null }
+    ?: System.getenv("SPARK_UPDATE_REPO")?.trim()?.ifEmpty { null }
+    ?: "https://github.com/shivamgupt-2010/spark"
+val sparkSupabaseUrl = providers.gradleProperty("sparkSupabaseUrl").orNull?.trim()
+    ?: System.getenv("SPARK_SUPABASE_URL")?.trim().orEmpty()
+val sparkSupabaseAnonKey = providers.gradleProperty("sparkSupabaseAnonKey").orNull?.trim()
+    ?: System.getenv("SPARK_SUPABASE_ANON_KEY")?.trim().orEmpty()
 
 // The rooted Ubuntu chroot runs a Linux build of the bridge (~4 MB), so the normal arm64 release leaves it out and the
 // chroot one carries it: `-Pchroot=true` (AntiGem-v<version>-chroot.apk). The x86_64 APK always has it (there is one
@@ -66,7 +77,7 @@ val netcapAsset = (netcapPin["assets"] as? Map<*, *>)?.get(netcapArch) as? Map<*
 val netcapSha256 = netcapAsset?.get("sha256") as? String
 val netcapBinarySha256 = netcapAsset?.get("binarySha256") as? String
 val netcapSize = (netcapAsset?.get("size") as? Number)?.toLong() ?: 0L
-val netcapUrl = "https://github.com/antigem/antigem/releases/download/netcap-v$netcapVersion/netcap-$netcapVersion-android-$netcapArch.xz"
+val netcapUrl = "$sparkUpdateRepo/releases/download/netcap-v$netcapVersion/netcap-$netcapVersion-android-$netcapArch.xz"
 
 // the APK's name suffix in a release: the in-app updater downloads the file of its own kind
 val apkSuffix = when {
@@ -103,6 +114,11 @@ android {
         buildConfigField("long", "NETCAP_SIZE", "${netcapSize}L")
         buildConfigField("boolean", "IS_BETA", "$isBetaBuild")
         buildConfigField("boolean", "IS_ALPHA", "$isAlphaBuild")
+        buildConfigField("String", "SPARK_MARKETPLACE_URL", "\"${sparkMarketplaceUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        buildConfigField("String", "SPARK_SUPABASE_URL", "\"${sparkSupabaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        buildConfigField("String", "SPARK_SUPABASE_ANON_KEY", "\"${sparkSupabaseAnonKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        buildConfigField("String", "SPARK_UPDATE_FEED_URL", "\"${sparkUpdateFeedUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        buildConfigField("String", "SPARK_UPDATE_REPO", "\"${sparkUpdateRepo.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
 
     // the glibc runtime of this build's CPU (assets/glibc-min-<abi>.tar.xz)
@@ -110,10 +126,27 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("release.jks")
-            storePassword = "123456"
-            keyAlias = "antigem"
-            keyPassword = "123456"
+            // Production signing: pass -PsparkReleaseStoreFile/-PsparkReleaseStorePassword/
+            // -PsparkReleaseKeyAlias/-PsparkReleaseKeyPassword (or env vars), never commit a keystore.
+            val sparkStoreFile = providers.gradleProperty("sparkReleaseStoreFile").orNull
+                ?: System.getenv("SPARK_RELEASE_STORE_FILE")
+            val sparkStorePassword = providers.gradleProperty("sparkReleaseStorePassword").orNull
+                ?: System.getenv("SPARK_RELEASE_STORE_PASSWORD")
+            val sparkKeyAlias = providers.gradleProperty("sparkReleaseKeyAlias").orNull
+                ?: System.getenv("SPARK_RELEASE_KEY_ALIAS")
+            val sparkKeyPassword = providers.gradleProperty("sparkReleaseKeyPassword").orNull
+                ?: System.getenv("SPARK_RELEASE_KEY_PASSWORD")
+            if (!sparkStoreFile.isNullOrBlank()) {
+                storeFile = file(sparkStoreFile)
+                storePassword = sparkStorePassword
+                keyAlias = sparkKeyAlias ?: "shiv"
+                keyPassword = sparkKeyPassword
+            } else {
+                storeFile = file("release.jks")
+                storePassword = "123456"
+                keyAlias = "antigem"
+                keyPassword = "123456"
+            }
         }
     }
 
@@ -143,8 +176,8 @@ android {
     }
 
     base {
-        // antiGem, antiGem-chroot or antiGem-x86_64
-        archivesName.set("antiGem$apkSuffix")
+        // spark, spark-chroot or spark-x86_64
+        archivesName.set("spark$apkSuffix")
     }
 
     compileOptions {
@@ -190,6 +223,10 @@ android {
         // On-device models: LiteRT-LM's native library (22 MB) is not in the APK. The bridge downloads it from Google's
         // Maven when the user turns the feature on, and LocalLlmEngine loads it with System.load (pkg/localllm)
         excludes += "**/liblitertlm_jni.so"
+        // Google's NDK llvm-strip is x86_64-only; skip stripping when building on an aarch64 host (libs are already 8-12 KB).
+        if (System.getProperty("os.arch").let { it == "aarch64" || it == "arm64" }) {
+          keepDebugSymbols += "**/*.so"
+        }
       }
     }
 

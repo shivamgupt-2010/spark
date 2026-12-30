@@ -19,19 +19,25 @@ object GuideWriter {
             return value.replace(Regex("""\s+"""), " ").trim()
         }
 
-        // The public title and description lambdas are plain L references, except for
-        // empty hints and the channel-specific Updates hint. Never execute app code.
+        // The public title and description lambdas are plain L references or string literals,
+        // except for empty hints and the channel-specific Updates hint. Never execute app code.
+        fun literalOrLabel(expr: String): String {
+            val trimmed = expr.trim()
+            return if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
+                trimmed.substring(1, trimmed.length - 1).replace("\\\"", "\"")
+            } else label(trimmed)
+        }
         fun pages(text: String, type: String): Map<String, Page> {
             val entries = text.substringAfter("enum class $type(").substringBefore("val title:")
                 .replace(Regex("""/\*.*?\*/""", RegexOption.DOT_MATCHES_ALL), "")
             val declaration = Regex("""(?m)^\s*([A-Z][A-Z0-9_]*)\s*\(""")
-            val entry = Regex("""(?m)^\s*([A-Z][A-Z0-9_]*)\s*\(\s*\{\s*(L\.[\w.]+)\s*}\s*,\s*\{([^}]*)}\s*\)""")
+            val entry = Regex("""(?m)^\s*([A-Z][A-Z0-9_]*)\s*\(\s*\{\s*(L\.[\w.]+|"[^"]*")\s*}\s*,\s*\{([^}]*)}\s*\)""")
             val result = entry.findAll(entries).associate { match ->
                 val (id, title, hint) = match.destructured
                 val key = if (id == "UPDATES") {
                     if (alpha) hint.substringAfter(") ").substringBefore(" else ") else hint.substringAfter(" else ")
                 } else hint
-                id to Page(label(title), if (key.trim() == "\"\"") "" else label(key.trim()))
+                id to Page(literalOrLabel(title), if (key.trim() == "\"\"") "" else literalOrLabel(key.trim()))
             }
             val missing = declaration.findAll(entries).map { it.groupValues[1] }.toSet() - result.keys
             check(result.isNotEmpty() && missing.isEmpty()) { "AntiGem guide: unsupported $type entries $missing" }

@@ -105,7 +105,8 @@ internal fun SettingsDirectory(
         EXTENSIONS -> listOf(null to listOf(
             link(SLASH_COMMANDS, SettingsHomeIcons.Slash),
             link(WEBVIEW_EXTENSIONS, SettingsHomeIcons.Extensions),
-            link(AGENT_TOOLS, SettingsHomeIcons.Agents)
+            link(AGENT_TOOLS, SettingsHomeIcons.Agents),
+            link(SPARK_STORE, Icons.Outlined.Storefront)
         ))
         AGENT_TOOLS -> buildList {
             if (access.allows(MCP)) add(ANTIGRAVITY.title to listOf(

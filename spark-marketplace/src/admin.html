@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shiv App Store Admin</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #101217; color: #f4f5f7; }
+    body { max-width: 900px; margin: 0 auto; padding: 24px; }
+    input, textarea, button { box-sizing: border-box; width: 100%; margin: 5px 0 12px; padding: 10px; border-radius: 8px; border: 1px solid #4c5361; background: #191d25; color: inherit; }
+    button { cursor: pointer; background: #4355d8; border: 0; font-weight: 700; }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .card { border: 1px solid #343a46; border-radius: 12px; padding: 16px; margin: 12px 0; }
+    .muted { color: #aab1bf; } .danger { color: #ff8e8e; }
+  </style>
+</head>
+<body>
+  <h1>Shiv App Store Admin</h1>
+  <p class="muted">Admin actions are still verified by the server. This page stores the token only in memory.</p>
+  <label>Admin JWT <input id="token" type="password" autocomplete="off"></label>
+  <button id="load" type="button">Load apps</button>
+  <p id="status" class="muted" role="status"></p>
+  <form id="app-form" class="card">
+    <h2 id="form-title">Add app</h2>
+    <input name="id" type="hidden">
+    <div class="grid">
+      <label>Package name<input name="packageName" required placeholder="com.example.app"></label>
+      <label>Name<input name="name" required></label>
+      <label>Version name<input name="versionName" required placeholder="1.0.0"></label>
+      <label>Version code<input name="versionCode" required type="number" min="1"></label>
+      <label>Download URL<input name="downloadUrl" required type="url" placeholder="https://..."></label>
+      <label>APK size (bytes)<input name="sizeBytes" required type="number" min="1"></label>
+      <label>Minimum SDK<input name="minimumSdk" required type="number" min="24" value="24"></label>
+      <label>SHA-256<input name="sha256" required pattern="[a-fA-F0-9]{64}"></label>
+      <label>Signing certificate SHA-256<input name="signingCertificateSha256" required pattern="[a-fA-F0-9]{64}"></label>
+    </div>
+    <label>Description<textarea name="description" required maxlength="2000"></textarea></label>
+    <label><input name="published" type="checkbox"> Publish in the store</label>
+    <button type="submit">Save app</button>
+    <button id="cancel" type="button" hidden>Cancel edit</button>
+  </form>
+  <section><h2>Apps</h2><div id="apps"></div></section>
+  <script src="/admin.js" defer></script>
+</body>
+</html>

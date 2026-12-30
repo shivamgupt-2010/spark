@@ -67,7 +67,7 @@ import ai.antigem.ui.components.a11yMinTouchTarget
 
 private fun agentLabel(name: String) = when (name.uppercase()) {
     "AGY" -> L.common.antigravity
-    "OPENCODE" -> "OpenCode"
+    "OPENCODE" -> "ShivAI"
     "CODEX" -> L.common.codex
     "CLAUDE" -> L.common.claude
     else -> name

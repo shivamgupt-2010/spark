@@ -546,8 +546,9 @@ object VScreen {
         return moveTask(task.taskId, id)
     }
 
-    /** Apps of AntiGem itself never go onto the virtual screen. */
+    /** Apps of Spark / AntiGem itself never go onto the virtual screen. */
     fun isOwnPackage(pkg: String?): Boolean = pkg != null && (
+        pkg.startsWith("ai.sparkai") || pkg.startsWith("ai.sparkdv") || pkg.startsWith("ai.sparkal") ||
         pkg.startsWith("ai.antigem") || pkg.startsWith("ai.antidev") || pkg.startsWith("ai.antialp") ||
             (::appContext.isInitialized && pkg.startsWith(appContext.packageName))
         )

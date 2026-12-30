@@ -134,9 +134,9 @@ class OpenCodeBridgeClient(private val bridge: AgyBridgeService = AgyBridgeServi
 
     private fun failRequest(code: Int, text: String): Nothing {
         val isJson = text.trimStart().let { it.startsWith("{") || it.startsWith("[") }
-        if (code == 404 && !isJson) throw OpenCodeUnavailableException("This server has no OpenCode support yet. Update and restart the server.", outdated = true)
+        if (code == 404 && !isJson) throw OpenCodeUnavailableException("This server has no ShivAI support yet. Update and restart the server.", outdated = true)
         if (code == 503 && text.contains("\"disabled\":true")) {
-            throw OpenCodeUnavailableException("The server was started with OpenCode turned off. Restart it to use OpenCode.", disabled = true)
+            throw OpenCodeUnavailableException("The server was started with ShivAI turned off. Restart it to use ShivAI.", disabled = true)
         }
         val msg = runCatching { OpenCodeJson.parseToJsonElement(text).obj() }.getOrNull()
             ?.let { it.str("error") ?: it.str("message") }
@@ -202,7 +202,7 @@ class OpenCodeBridgeClient(private val bridge: AgyBridgeService = AgyBridgeServi
                 val req = Request.Builder().url(url("/x/event")).header("Accept", "text/event-stream").get().build()
                 streamClient.newCall(req).execute().use { resp ->
                     if (resp.code == 503 && resp.peekBody(4096).string().contains("\"disabled\":true")) {
-                        throw OpenCodeUnavailableException("OpenCode is turned off on the server.", disabled = true)
+                        throw OpenCodeUnavailableException("ShivAI is turned off on the server.", disabled = true)
                     }
                     if (!resp.isSuccessful) error("HTTP ${resp.code}")
                     val source = resp.body?.source() ?: error("no body")
@@ -248,7 +248,7 @@ class OpenCodeBridgeClient(private val bridge: AgyBridgeService = AgyBridgeServi
 
     suspend fun restart(): Result<Unit> = runCatching {
         val r = OpenCodeJson.decodeFromString<SimpleResponse>(execute(Request.Builder().url(url("/restart")).post("{}".toRequestBody(jsonType)).build()))
-        if (!r.success) error(r.error ?: "OpenCode did not restart")
+        if (!r.success) error(r.error ?: "ShivAI did not restart")
     }
 
     /** Inspects what uninstalling OpenCode will remove (binary size/paths and optional dot/XDG data). */
@@ -286,7 +286,7 @@ class OpenCodeBridgeClient(private val bridge: AgyBridgeService = AgyBridgeServi
             put("methodID", kotlinx.serialization.json.JsonPrimitive(methodId))
             if (answer.isNotEmpty()) put("answer", JsonObject(answer))
             label?.trim()?.takeIf { it.isNotEmpty() }?.let { put("label", kotlinx.serialization.json.JsonPrimitive(it)) }
-        }).mapCatching { OpenCodeAuth.attempt(it.obj()) ?: error("OpenCode did not start the sign-in") }
+        }).mapCatching { OpenCodeAuth.attempt(it.obj()) ?: error("ShivAI did not start the sign-in") }
 
     suspend fun oauthStatus(integrationId: String, attemptId: String): Result<OpenCodeAuth.AttemptStatus> =
         get("/integration/$integrationId/connect/oauth/$attemptId").map { OpenCodeAuth.status(it.obj()) }

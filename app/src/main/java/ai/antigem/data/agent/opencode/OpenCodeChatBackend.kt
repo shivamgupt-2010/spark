@@ -502,11 +502,11 @@ class OpenCodeChatBackend(
                         if (!j.running) {
                             val ok = j.exit_code == 0
                             _toasts.tryEmit(
-                                if (!ok) "OpenCode $action failed"
+                                if (!ok) "ShivAI $action failed"
                                 else when (action) {
-                                    "install" -> "OpenCode installed"
-                                    "uninstall" -> "OpenCode uninstalled"
-                                    else -> "OpenCode is up to date"
+                                    "install" -> "ShivAI installed"
+                                    "uninstall" -> "ShivAI uninstalled"
+                                    else -> "ShivAI is up to date"
                                 }
                             )
                             refreshStatus()
@@ -584,7 +584,11 @@ class OpenCodeChatBackend(
                             val free = m.a("cost").orEmpty().firstOrNull().obj()?.let { c -> (c.dbl("input") ?: 1.0) == 0.0 && (c.dbl("output") ?: 1.0) == 0.0 } == true
                             AiModel(
                                 id = id,
-                                displayName = m.str("name") ?: m.str("id").orEmpty(),
+                                displayName = ai.antigem.domain.model.ShivModelBranding.displayName(
+                                    provider,
+                                    m.str("id").orEmpty(),
+                                    m.str("name") ?: m.str("id").orEmpty()
+                                ),
                                 description = buildString {
                                     append(names[provider] ?: provider)
                                     m.o("limit").long("context")?.takeIf { it > 0 }?.let { append(L.agent.openCodeChatBackend.valueKContext(it / 1000)) }
@@ -999,7 +1003,7 @@ class OpenCodeChatBackend(
         val conv = store.currentConversation.value ?: return null
         if (conv.agent != AgentKind.OPENCODE) return null
         if (_state.value.isBlocking) {
-            _toasts.tryEmit("OpenCode is not available: ${_state.value.label}. Check Settings → OpenCode.")
+            _toasts.tryEmit("ShivAI is not available: ${_state.value.label}. Check Settings → ShivAI.")
             return null
         }
         if (delivery == null) store.attachments.value = emptyList()

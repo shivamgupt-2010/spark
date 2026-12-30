@@ -116,10 +116,6 @@ internal fun FollowUp() {
             "strict" -> L.jarvis.settings.duringFollowUpListeningJarvisOnly
             else -> L.jarvis.settings.duringFollowUpListeningJarvisIgnores
         })
-        SettingsRule()
-        SearchableSetting(SettingsSection.JARVIS_FOLLOW_UP, L.jarvis.settings.tonesWhenTheMicrophoneOpensAnd, keywords = "sound beep earcons", jarvis = "jarvis_earcons") {
-            SettingsSwitch(L.jarvis.settings.tonesWhenTheMicrophoneOpensAnd, P.earcons.state.collectAsState().value, P.earcons::set)
-        }
     }
 }
 

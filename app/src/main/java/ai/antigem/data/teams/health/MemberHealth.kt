@@ -105,7 +105,7 @@ object MemberHealth {
     fun agentName(agent: AgentKind) = when (agent) {
         AgentKind.CLAUDE -> "Claude Code"
         AgentKind.CODEX -> "Codex"
-        AgentKind.OPENCODE -> "OpenCode"
+        AgentKind.OPENCODE -> "ShivAI"
         AgentKind.AGY -> "Antigravity"
         AgentKind.DSH -> "DeepSeek Harness"
         AgentKind.LOCAL -> "On-device"

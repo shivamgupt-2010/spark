@@ -204,6 +204,12 @@ Notes and to-dos are for everyday material. Private Space has separate protectio
 Read aloud plays an answer. Dictation turns speech into a draft. Live calls depend on agent and account support. Jarvis has separate voice, listening, wake and task preferences. When audio is missing check the relevant voice profile, quiet mode, microphone permission and playback route.
 Teams groups AI members with roles, tasks and their own conversations. Member preferences and knowledge can differ from an ordinary chat. Jarvis can coordinate tasks when its tools are configured. Never assume a task finished without a result.
 
+## Spark App Store and updates
+
+The Spark App Store is available from Settings → Extensions → Spark App Store. It lists verified packages published for Spark. You can create a free Spark account with your email and password, save your display name and mobile number (your Spark ID, like WhatsApp) and use the Spark Free plan. App downloads are checked for their size, SHA-256 digest, package name and signing certificate before Android's installer is opened. Android may still ask for installation permission or confirmation.
+
+Spark checks for signed app updates at launch and in the background when an update feed is configured for the build and update checks are enabled. The update package must be downloaded before Android can install it; ordinary apps cannot replace themselves silently. Jarvis microphone and speech replies are silent by default, with optional vibration feedback. Some Google/OEM speech services may still emit their own cue; Android's public SpeechRecognizer and TTS APIs do not provide a reliable switch for a cue generated inside that service.
+
 ## Listen to a team member’s reply
 In a group, team or side chat, tap the play icon (**Read aloud**) beside the time under a member’s reply. Use the player above the message box to pause, resume, change speed or stop. Tap the text preview to open the full-screen reader.
 

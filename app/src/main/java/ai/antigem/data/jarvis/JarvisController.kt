@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
 import android.media.AudioManager
-import android.media.ToneGenerator
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -587,7 +586,7 @@ object JarvisController {
     private fun agentLabel() = when (JarvisPreferences.agentKind) {
         AgentKind.CLAUDE -> "Claude Code"
         AgentKind.AGY -> "Antigravity"
-        AgentKind.OPENCODE -> "OpenCode"
+        AgentKind.OPENCODE -> "ShivAI"
         AgentKind.CODEX -> "Codex"
         AgentKind.LOCAL -> "On-device"
         AgentKind.DSH -> "DeepSeek Harness"
@@ -1831,7 +1830,7 @@ object JarvisController {
         AgentKind.AGY -> Result.failure(IllegalArgumentException(
             "AGY has no separate effort: each thinking level is its own model. Pick that model with model / jarvis_set_model (see jarvis_list_models)."))
         AgentKind.OPENCODE -> Result.failure(IllegalArgumentException(
-            "OpenCode chats have no effort setting in the app. Pick the model with model / jarvis_set_model."))
+            "ShivAI chats have no effort setting in the app. Pick the model with model / jarvis_set_model."))
         AgentKind.LOCAL -> Result.failure(IllegalArgumentException("On-device chats have no effort setting."))
         AgentKind.DSH -> {
             val b = vm.dshBackend
@@ -2609,11 +2608,9 @@ object JarvisController {
                 if (Build.VERSION.SDK_INT >= 26) v?.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
                 else v?.vibrate(ms)
             }
-            if (kind != 3 && JarvisPreferences.earcons.value) {
-                val tg = ToneGenerator(AudioManager.STREAM_NOTIFICATION, if (kind == 4) 35 else 55)
-                tg.startTone(when (kind) { 1 -> ToneGenerator.TONE_PROP_BEEP; 4 -> ToneGenerator.TONE_PROP_BEEP2; else -> ToneGenerator.TONE_PROP_ACK }, 110)
-                scope.launch { delay(400); tg.release() }
-            }
+            // Deliberately no audible earcons. Google SpeechRecognizer/TTS may already provide
+            // service-level cues on some devices; adding ToneGenerator tones here made Jarvis
+            // sound abrupt and duplicated those cues.
         }
     }
 }

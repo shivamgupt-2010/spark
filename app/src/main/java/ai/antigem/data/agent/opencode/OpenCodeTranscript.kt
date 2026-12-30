@@ -939,7 +939,7 @@ class OpenCodeTranscript(var sessionId: String = "") {
             }
             step.error?.let { e ->
                 val err = buildJsonObject {
-                    put("title", step.errorTitle ?: "OpenCode error")
+                    put("title", step.errorTitle ?: "ShivAI error")
                     put("userMessage", e)
                     put("shortError", e)
                     put("fullError", "")

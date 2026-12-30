@@ -17,6 +17,7 @@ internal data class SettingsAvailability(
     val pcActive: Boolean = false,
 ) {
     fun allows(section: SettingsSection): Boolean = when (section) {
+        SettingsSection.SPARK_STORE -> true
         SettingsSection.CLAUDE, SettingsSection.CLAUDE_PAGE -> AgentKind.CLAUDE in agents
         SettingsSection.OPENCODE, SettingsSection.OPENCODE_PAGE -> AgentKind.OPENCODE in agents
         SettingsSection.CODEX, SettingsSection.CODEX_PAGE -> AgentKind.CODEX in agents

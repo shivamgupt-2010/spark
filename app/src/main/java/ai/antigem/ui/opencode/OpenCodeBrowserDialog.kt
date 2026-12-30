@@ -86,7 +86,7 @@ internal fun OpenCodeBrowserDialog(backend: OpenCodeChatBackend, onDismiss: () -
                         return@launch
                     }
                     BrowserAction.COPY -> {
-                        if (!SafeClipboard.copy(context, "OpenCode", link.url, sensitive = true)) return@launch
+                        if (!SafeClipboard.copy(context, "ShivAI", link.url, sensitive = true)) return@launch
                         AppToastHelper.showToast(L.chat.agyBrowser.linkCopied, ChatToastType.SUCCESS)
                     }
                 }

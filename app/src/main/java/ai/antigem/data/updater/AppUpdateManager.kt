@@ -119,15 +119,20 @@ class AppUpdateManager(private val context: Context) {
         .build()
 
     private fun updates() = PublishedUpdates(
-        httpClient, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME,
+        client = httpClient,
+        installedCode = BuildConfig.VERSION_CODE,
+        installedName = BuildConfig.VERSION_NAME,
         alpha = BuildConfig.IS_ALPHA,
         installedBeta = BuildConfig.IS_BETA,
-        includeBeta = BetaUpdates.isEnabled(context)
+        includeBeta = BetaUpdates.isEnabled(context),
+        feedUrl = BuildConfig.SPARK_UPDATE_FEED_URL,
+        repoUrl = BuildConfig.SPARK_UPDATE_REPO
     )
 
     suspend fun checkForUpdates(): Result<AppUpdateInfo?> = withContext(Dispatchers.IO) {
         // A release APK cannot install over a debug build.
         if (BuildConfig.DEBUG) return@withContext Result.failure(Exception("Update checks are off in debug builds."))
+        if (BuildConfig.SPARK_UPDATE_FEED_URL.isBlank()) return@withContext Result.success(null)
         try {
             Result.success(updates().checkForUpdates(BuildConfig.APK_SUFFIX))
         } catch (e: ReleaseHttpError) {

@@ -13,7 +13,6 @@ import kotlinx.serialization.json.jsonObject
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-private const val FEED = "https://raw.githubusercontent.com/antigem/antigem/main/published.json"
 private val versionPattern = Regex("""[0-9]+\.[0-9]+\.[0-9]+(?:-(?:beta|alpha)\.[1-9][0-9]*)?""")
 private val shaPattern = Regex("[a-f0-9]{64}")
 private val json = Json { ignoreUnknownKeys = true }
@@ -31,20 +30,20 @@ private data class Release(
     @SerialName("min_supported_version_code") val minimum: Int = 0,
     @SerialName("is_critical") val critical: Boolean = false
 ) {
-    fun apk(suffix: String): PublishedApk {
+    fun apk(suffix: String, repoUrl: String): PublishedApk {
         val asset = assets["AntiGem-v$name$suffix.apk"] ?: throw IOException("Missing APK for v$name$suffix")
-        return PublishedApk(name, suffix, asset.size, asset.sha256)
+        return PublishedApk(name, suffix, asset.size, asset.sha256, repoUrl)
     }
 }
 
 /** Construct download URLs only from a validated tag and the local build variant. */
-class PublishedApk internal constructor(version: String, suffix: String, val size: Long, val sha256: String) {
+class PublishedApk internal constructor(version: String, suffix: String, val size: Long, val sha256: String, private val repoUrl: String) {
     init {
         require(versionPattern.matches(version) && suffix in setOf("", "-chroot", "-x86_64"))
         require(size in 1..Int.MAX_VALUE.toLong() && shaPattern.matches(sha256))
     }
 
-    val url = "https://github.com/antigem/antigem/releases/download/v$version/AntiGem-v$version$suffix.apk"
+    val url = "$repoUrl/releases/download/v$version/AntiGem-v$version$suffix.apk"
 
     internal suspend fun copyVerified(input: InputStream, output: OutputStream, progress: suspend (Long) -> Unit) {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -73,7 +72,9 @@ internal class PublishedUpdates(
     private val installedName: String,
     private val alpha: Boolean,
     private val installedBeta: Boolean,
-    private val includeBeta: Boolean
+    private val includeBeta: Boolean,
+    private val feedUrl: String,
+    private val repoUrl: String
 ) {
     private fun read(url: String): JsonObject {
         val request = Request.Builder().url(url)
@@ -95,7 +96,8 @@ internal class PublishedUpdates(
     }
 
     private fun latest(): Release? {
-        val feed = read(FEED)
+        if (feedUrl.isBlank()) return null
+        val feed = read(feedUrl)
         // Alpha is a different app. It must never be offered a stable or beta APK.
         if (alpha) return feed["alpha"]?.let { entry(it.jsonObject, "alpha") }
         val stable = entry(feed, "stable")
@@ -107,11 +109,12 @@ internal class PublishedUpdates(
     }
 
     fun checkForUpdates(suffix: String): AppUpdateInfo? {
+        if (feedUrl.isBlank()) return null
         val release = latest()?.takeIf { it.code > installedCode } ?: return null
         return AppUpdateInfo(
             versionCode = release.code, versionName = release.name,
             currentVersionCode = installedCode, currentVersionName = installedName,
-            apk = release.apk(suffix), changelog = release.changelog,
+            apk = release.apk(suffix, repoUrl), changelog = release.changelog,
             isCritical = release.critical || installedCode < release.minimum,
             installedBeta = installedBeta
         )
@@ -120,7 +123,7 @@ internal class PublishedUpdates(
     // Only for a user-requested switch to the chroot build. If the feed is unavailable or
     // behind the installed version, look up the same tag's metadata without probing the APK.
     fun findChrootBuild(): PublishedApk {
-        val latest = runCatching { latest()?.takeIf { it.code >= installedCode }?.apk("-chroot") }.getOrNull()
+        val latest = runCatching { latest()?.takeIf { it.code >= installedCode }?.apk("-chroot", repoUrl) }.getOrNull()
         if (latest != null) return latest
         require(versionPattern.matches(installedName))
         val tag = "v$installedName"
@@ -130,8 +133,10 @@ internal class PublishedUpdates(
             !asset.digest.orEmpty().startsWith("sha256:")) {
             throw IOException("No published chroot APK for $tag")
         }
-        return PublishedApk(installedName, "-chroot", asset.size, asset.digest.orEmpty().removePrefix("sha256:"))
+        return PublishedApk(installedName, "-chroot", asset.size, asset.digest.orEmpty().removePrefix("sha256:"), repoUrl)
     }
+
+    private fun releaseApiUrl(): String = repoUrl.replace("https://github.com/", "https://api.github.com/repos/")
 
     @Serializable
     private data class Tag(@SerialName("tag_name") val tag: String, val draft: Boolean, val assets: List<TagAsset>)

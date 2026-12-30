@@ -14,7 +14,7 @@ private val termuxAm = rootProject.file("termux-am/app/src/main")
 
 android {
     namespace = "com.termux.termuxam"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         applicationId = "com.termux.termuxam"
         minSdk = 21

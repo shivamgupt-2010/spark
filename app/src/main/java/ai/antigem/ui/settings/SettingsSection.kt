@@ -50,6 +50,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     CONNECTIONS({ L.cloud.agyCloudUi.connections }, { L.settings.home.connectionsHint }),
     DEVICE_TOOLS({ L.settings.home.device }, { L.settings.home.deviceHint }),
     EXTENSIONS({ L.settings.home.extensions }, { L.settings.home.extensionsHint }),
+    SPARK_STORE({ "Spark App Store" }, { "Browse Spark apps, packages and updates" }),
     DATA_RECOVERY({ L.settings.home.data }, { L.settings.home.dataHint }),
     ABOUT_HELP({ L.settings.home.about }, { L.settings.home.aboutHint }),
     AGENT_SELECTION({ L.settings.home.selection }, { L.settings.home.selectionHint }),
@@ -138,9 +139,9 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     CLAUDE({ L.common.claudeCode }, { L.settings.dialog.accountModelsPermissionsMcpPluginsMemory }),
     /** One Claude Code page (which one: the agent page enum); not a page of its own for Jarvis. */
     CLAUDE_PAGE({ L.common.claudeCode }, { L.settings.dialog.accountModelsPermissionsMcpPluginsMemory }),
-    OPENCODE({ L.drawer.chatHistoryDrawer.opencode }, { L.settings.dialog.cliProvidersCustomOpenaiCompatible }),
+    OPENCODE({ "ShivAI" }, { "ShivAI providers and custom OpenAI-compatible connections" }),
     /** One OpenCode page (which one: the agent page enum). */
-    OPENCODE_PAGE({ L.drawer.chatHistoryDrawer.opencode }, { L.settings.dialog.cliProvidersEndpointsMcpApprovals }),
+    OPENCODE_PAGE({ "ShivAI" }, { "ShivAI providers, endpoints, MCP and approvals" }),
     CODEX({ L.common.codex }, { L.settings.dialog.accountCliUsageLimitsPermissionsMcp }),
     /** One Codex page (which one: the agent page enum). */
     CODEX_PAGE({ L.common.codex }, { L.settings.dialog.accountCliUsageLimitsPermissionsMcp }),

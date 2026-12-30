@@ -173,11 +173,14 @@ compose.desktop {
         mainClass = "ai.antigem.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "AntiGem"
-            // Development packaging only. Desktop releases will have their own version policy.
+            packageName = "Spark"
             packageVersion = "1.0.0"
+            description = "Spark — AI agent workspace"
             macOS {
-                bundleID = "ai.antigem.desktop"
+                bundleID = "ai.sparkai.desktop"
+            }
+            linux {
+                packageName = "spark"
             }
         }
     }

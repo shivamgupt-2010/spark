@@ -103,7 +103,7 @@ When app settings are allowed, use jarvis_set_setting with theme_mode for SYSTEM
 """.trim()),
             Entry("backups", listOf("backup", "restore", "rootfs", "uninstall", "clear data", "update", "apk"), """
 Settings → Backups & Restore backs up and restores the Linux rootfs (saved in a folder the user picks), projects and the chats
-of Antigravity, Claude Code, Codex and OpenCode (the user ticks which agents) to phone storage. AntiGem's own app settings are
+of Antigravity, Claude Code, Codex and ShivAI (the user ticks which agents) to phone storage. Shiv agents' own app settings are
 not backed up. Data Loss Protection has an uninstall shield and a guard against Clear data. App updates are checked in the app.
 """.trim()),
             Entry("server_mode", listOf("server", "vps", "remote", "ssh server", "server mode"), """

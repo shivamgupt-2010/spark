@@ -151,7 +151,7 @@ fun main(args: Array<String>) {
             }
         }
         Window(
-            title = L.settings.shell.antigem,
+            title = "Spark",
             resizable = true,
             state = state,
             onCloseRequest = ::quit,

@@ -142,7 +142,7 @@ private fun AgentModel(statuses: List<AgentStatusEntry>, open: (SettingsSection)
     val name by P.agent.state.collectAsState()
     val agent = AgentKind.entries.firstOrNull { it.name == name && it != AgentKind.LOCAL }
     val options = listOf(AgentKind.CLAUDE to L.common.claudeCode, AgentKind.AGY to L.common.antigravity,
-        AgentKind.OPENCODE to L.drawer.chatHistoryDrawer.opencode, AgentKind.CODEX to L.common.codex,
+        AgentKind.OPENCODE to "ShivAI", AgentKind.CODEX to L.common.codex,
         AgentKind.DSH to L.common.deepseekHarness)
     SettingsCardRow {
         SearchableSetting(SettingsSection.JARVIS_AGENT, L.settings.assistants.agent, jarvis = "jarvis_agent") {

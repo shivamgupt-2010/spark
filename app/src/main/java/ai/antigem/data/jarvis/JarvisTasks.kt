@@ -229,7 +229,7 @@ object JarvisTasks {
             AgentKind.OPENCODE -> {
                 val b = newOpenCodeBackend()
                 if (b.state.value.isBlocking) b.refreshStatus()
-                if (b.state.value.isBlocking) { b.stop(); error("OpenCode is not available: ${b.state.value.label}.") }
+                if (b.state.value.isBlocking) { b.stop(); error("ShivAI is not available: ${b.state.value.label}.") }
                 b.startNewChat()
                 delay(150)
                 val id = b.currentConversation.value?.id ?: run { b.stop(); error("Could not create the chat") }
