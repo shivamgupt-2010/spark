@@ -16,6 +16,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -103,10 +104,15 @@ internal fun HistoryHeader(state: LazyListState, onNewChat: () -> Unit) {
         Modifier.fillMaxWidth().historyBar(state)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
             .padding(horizontal = 16.dp).height(56.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        ai.antigem.ui.components.AppIconImage(
+            contentDescription = null,
+            modifier = Modifier.size(28.dp).clip(RoundedCornerShape(8.dp))
+        )
         Text(
-            "AntiGem", Modifier.weight(1f).semantics { heading() },
+            "Spark", Modifier.weight(1f).semantics { heading() },
             color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp,
             fontWeight = FontWeight.SemiBold, letterSpacing = (-.3).sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis

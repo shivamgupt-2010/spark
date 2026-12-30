@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Custom Spark emblem: glowing electric-indigo to cyan halo with a crisp solar-amber bolt badge. */
+/** Spark's official logo floating gently over a breathing indigo-cyan glow. */
 @Composable
 internal fun WelcomeLogo() {
     val motion = rememberInfiniteTransition(label = "sparkLogoFloat")
@@ -58,29 +58,20 @@ internal fun WelcomeLogo() {
         0f, 1f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "sparkLogoPhase"
     )
-    val indigo = Color(0xFF4F46E5)
-    val cyan = Color(0xFF06B6D4)
-    val amber = Color(0xFFF59E0B)
-    Box(Modifier.size(164.dp), contentAlignment = Alignment.Center) {
+    val indigo = Color(0xFF6366F1)
+    val cyan = Color(0xFF22D3EE)
+    Box(Modifier.size(172.dp), contentAlignment = Alignment.Center) {
         Spacer(
             Modifier.matchParentSize()
                 .graphicsLayer { alpha = .28f + .18f * phase }
-                .background(Brush.radialGradient(listOf(indigo, cyan.copy(alpha = .45f), Color.Transparent)), CircleShape)
+                .background(Brush.radialGradient(listOf(indigo, cyan.copy(alpha = .4f), Color.Transparent)), CircleShape)
         )
-        Box(
-            modifier = Modifier.size(102.dp)
+        AppIconImage(
+            contentDescription = "Spark",
+            modifier = Modifier.size(124.dp)
                 .graphicsLayer { translationY = -5.dp.toPx() * phase }
                 .clip(RoundedCornerShape(30.dp))
-                .background(Brush.linearGradient(listOf(indigo, Color(0xFF6366F1), cyan)))
-                .border(1.5.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(30.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                "⚡",
-                fontSize = 48.sp,
-                color = amber
-            )
-        }
+        )
     }
 }
 

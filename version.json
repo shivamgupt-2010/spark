@@ -1,12 +1,10 @@
 {
-  "version_code": 3,
-  "version_name": "1.2.0",
+  "version_code": 4,
+  "version_name": "1.2.1",
   "min_supported_version_code": 0,
   "changelog": [
-    "Renamed OpenCode to ShivAI and Antigravity to ShivAI Plus everywhere — startup onboarding, Agent page, Settings, chat UI, app guide, and 192+ strings",
-    "ShivAI (OpenCode) is now the default active agent on Spark Free",
-    "ShivAI Plus (Antigravity) is visible under its new name but locked on the Spark Free plan — users cannot enable or download it (enforced in UI and BridgeInfo code)",
-    "Updated remaining AntiGem references in app guide and UI to Spark, and synced Desktop installer version to 1.2.0"
+    "New official Spark app logo across the Android launcher icon, adaptive icon, splash/onboarding emblem, and drawer header",
+    "Renamed the drawer header and remaining hardcoded AntiGem UI labels to Spark (including pet overlay, provider headers, and share text)"
   ],
   "is_critical": false
 }

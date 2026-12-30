@@ -115,7 +115,7 @@ object PetStore {
         val p = path.trim('/').let { if (it.isEmpty()) "" else "$it/" }
         val key = "$owner/$r" + (if (ref != "HEAD" || p.isNotEmpty()) "@$ref/$p".trimEnd('/') else "")
         return Source(
-            key = key, name = if (builtIn) "AntiGem Pets" else "$owner/$r",
+            key = key, name = if (builtIn) "Spark Pets" else "$owner/$r",
             rawRepo = "https://raw.githubusercontent.com/$owner/$r", ref = ref, path = p, baseUrl = null,
             page = "https://github.com/$owner/$r" + if (ref != "HEAD" || p.isNotEmpty()) "/tree/$ref/$p".trimEnd('/') else "",
             builtIn = builtIn
@@ -198,7 +198,7 @@ object PetStore {
         val old = _catalogs.value[s.key]
         _catalogs.value = _catalogs.value + (s.key to Catalog(old?.entries.orEmpty(), null, old?.fetchedAt ?: 0L, true))
         val result = try {
-            val req = Request.Builder().url(s.indexUrl).header("Cache-Control", "no-cache").header("User-Agent", "AntiGem").build()
+            val req = Request.Builder().url(s.indexUrl).header("Cache-Control", "no-cache").header("User-Agent", "Spark").build()
             val text = client.newCall(req).execute().use { r ->
                 if (r.code == 404) throw IllegalStateException("no index.json there")
                 if (!r.isSuccessful) throw IllegalStateException("the server answered ${r.code}")
