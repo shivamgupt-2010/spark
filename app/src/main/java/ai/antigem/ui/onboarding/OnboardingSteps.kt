@@ -128,24 +128,27 @@ internal fun WelcomeStep(updateInfo: AppUpdateInfo?, onOpenUpdate: () -> Unit, o
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "A focused AI coding workspace with ShivAI agents, a Linux terminal, projects and Jarvis voice control.",
+            "Your AI agent studio — ShivAI models, agent-to-agent bus, multi-device sync, Spark ID chat, and Shiv Marketplace.",
             fontSize = 15.sp,
-            lineHeight = 21.sp,
+            lineHeight = 22.sp,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 6.dp).staggerIn(1)
+            modifier = Modifier.padding(horizontal = 8.dp).staggerIn(1)
         )
-        Spacer(Modifier.height(24.dp))
-        Column(
-            Modifier.fillMaxWidth().staggerIn(2)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, SetupShape)
-                .padding(16.dp)
+        Spacer(Modifier.height(22.dp))
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            tonalElevation = 3.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+            modifier = Modifier.fillMaxWidth().staggerIn(2)
         ) {
-            FeatureRow(Icons.Outlined.SmartToy, "ShivAI agents", "Choose the coding agents and models you want to use.")
-            Spacer(Modifier.height(14.dp))
-            FeatureRow(Icons.Outlined.Terminal, "Local coding tools", "Download the Linux environment or connect to a PC/server.")
-            Spacer(Modifier.height(14.dp))
-            FeatureRow(Icons.Outlined.Tune, "Your setup", "Choose permissions, appearance, agents and safety options.")
+            Column(Modifier.padding(18.dp)) {
+                FeatureRow(Icons.Outlined.SmartToy, "ShivAI & Coding Agents", "OpenCode, Antigravity, Claude Code & Codex on dedicated Spark ports.")
+                Spacer(Modifier.height(14.dp))
+                FeatureRow(Icons.Outlined.Terminal, "Spark Hub — Connected AI", "Agent-to-agent bus, device sync, and friend assistant chat via Spark ID.")
+                Spacer(Modifier.height(14.dp))
+                FeatureRow(Icons.Outlined.Tune, "Shiv Marketplace", "Verified apps & Spark Free — sign up in seconds, no quiz.")
+            }
         }
         AnimatedVisibility(visible = suggestion != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             val pack = suggestion

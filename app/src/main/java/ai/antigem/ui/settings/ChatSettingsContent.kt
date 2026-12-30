@@ -236,6 +236,7 @@ internal fun ChatSettingsContent(
                 ANDROID_AUTOMATION -> AndroidAutomationScreen(bg, border, adb) { SetupAgents(access, nav::open) }
                 NETWORK_INTERCEPTOR -> NetcapSettingsScreen(bg, border)
                 SPARK_STORE -> ai.antigem.ui.spark.SparkMarketplaceScreen()
+                SPARK_CONNECT -> ai.antigem.ui.spark.SparkConnectScreen()
                 REA -> ReaScreen(bg, border, onOpenTerminalSetup = { nav.open(TERMINAL) },
                     agentLinks = {
                         SetupAgents(access) { target ->

@@ -320,9 +320,10 @@ object ThemeTokens {
 
 /** The themes that come with the app. */
 object BuiltInThemes {
-    const val LIGHT_DEFAULT = "antigem_light"
-    const val DARK_DEFAULT = "discord"
-    /** The original AntiGem dark look (no longer the default; the id stays so a saved choice still finds it). */
+    const val LIGHT_DEFAULT = "spark_light"
+    const val DARK_DEFAULT = "spark_dark"
+    /** The original AntiGem light/dark looks (ids stay so saved choices still find them). */
+    private const val ANTIGEM_LIGHT = "antigem_light"
     private const val ANTIGEM_DARK = "antigem_dark"
 
     /** How many themes at the top of each side's list are marked as recommended (the first is the default). */
@@ -331,9 +332,32 @@ object BuiltInThemes {
     private val oneDarkSyntax = listOf(0xFFC678DD, 0xFFE5C07B, 0xFF98C379, 0xFFD19A66, 0xFF7F848E, 0xFF61AFEF, 0xFFE5C07B, 0xFFABB2BF)
     private val syntaxKeys = listOf("syntax_keyword", "syntax_type", "syntax_string", "syntax_number", "syntax_comment", "syntax_function", "syntax_annotation", "syntax_punctuation")
 
+    /** Spark's signature default palette: electric indigo + cyan + solar amber on crisp obsidian / cool slate. */
+    private fun spark(dark: Boolean) = seeded(
+        id = if (dark) DARK_DEFAULT else LIGHT_DEFAULT,
+        name = if (dark) "Spark Midnight" else "Spark Daylight",
+        about = if (dark) "Deep midnight obsidian with electric indigo & cyan accents." else "Crisp porcelain slate with electric indigo & amber accents.",
+        dark = dark,
+        bg = if (dark) 0xFF0B0F1A else 0xFFF5F7FF,
+        surface = if (dark) 0xFF0E1322 else 0xFFF5F7FF,
+        card = if (dark) 0xFF141B2E else 0xFFFFFFFF,
+        variant = if (dark) 0xFF1D2640 else 0xFFE7ECFF,
+        text = if (dark) 0xFFF1F5F9 else 0xFF0F172A,
+        muted = if (dark) 0xFF94A3B8 else 0xFF475569,
+        primary = if (dark) 0xFF6366F1 else 0xFF4F46E5,
+        secondary = if (dark) 0xFF22D3EE else 0xFF0891B2,
+        tertiary = if (dark) 0xFFFBBF24 else 0xFFD97706,
+        success = if (dark) 0xFF34D399 else 0xFF059669,
+        warning = if (dark) 0xFFFBBF24 else 0xFFD97706,
+        danger = if (dark) 0xFFF87171 else 0xFFDC2626,
+        info = if (dark) 0xFF38BDF8 else 0xFF0284C7,
+        codeBg = if (dark) 0xFF070A12 else 0xFF0F172A,
+        syntax = oneDarkSyntax
+    )
+
     /** The original AntiGem look, exactly as before themes existed (other Material slots stay at Material's defaults). */
     private fun antigem(dark: Boolean) = AppTheme(
-        id = if (dark) ANTIGEM_DARK else LIGHT_DEFAULT,
+        id = if (dark) ANTIGEM_DARK else ANTIGEM_LIGHT,
         name = if (dark) L.theme.appTheme.amberNight else L.theme.appTheme.porcelain,
         dark = dark, builtIn = true,
         about = if (dark) L.theme.appTheme.antigemsOriginalWarmDarkLookWith else L.theme.appTheme.antigemsOriginalCleanLightLookWith,
@@ -457,6 +481,7 @@ object BuiltInThemes {
         listOf(
             // light, best first: the first is the default and the first RECOMMENDED_COUNT are marked as recommended. The
             // themes with a wallpaper come right after the default (TEST)
+            spark(false),
             antigem(false),
             seeded("lavender", L.theme.appTheme.lavender, L.theme.appTheme.softLilacWithAVioletAccent, false,
                 0xFFF8F6FD, 0xFFF8F6FD, 0xFFFFFFFF, 0xFFECE7F8, 0xFF241B3A, 0xFF655B7F,
@@ -523,6 +548,7 @@ object BuiltInThemes {
                 0xFF268BD2, 0xFF2AA198, 0xFF6C71C4, 0xFF859900, 0xFFB58900, 0xFFDC322F, 0xFF268BD2,
                 0xFF002B36, listOf(0xFF859900, 0xFFB58900, 0xFF2AA198, 0xFFD33682, 0xFF657B83, 0xFF268BD2, 0xFFCB4B16, 0xFF93A1A1)),
             // dark: the same
+            spark(true),
             discord(),
             seeded("obsidian", L.theme.appTheme.obsidian, L.theme.appTheme.refinedDeepBlackWithLayeredSurfaces, true,
                 0xFF0D0E12, 0xFF0D0E12, 0xFF16181D, 0xFF1F2229, 0xFFECEDF0, 0xFF9297A3,
@@ -685,8 +711,8 @@ object BuiltInThemes {
         return copy(colors = m)
     }
 
-    private val fallbackLight by lazy { antigem(false) }
-    private val fallbackDark by lazy { discord() }
+    private val fallbackLight by lazy { spark(false) }
+    private val fallbackDark by lazy { spark(true) }
     fun default(dark: Boolean): AppTheme = if (dark) fallbackDark else fallbackLight
 
     /**

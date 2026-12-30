@@ -207,7 +207,7 @@ fun TerminalLauncherOnboardingDialog(
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = if (!isEnabled) L.onboarding.terminalLauncherOnboarding.hidden else if (selectedStyle == TerminalLauncherManager.STYLE_TERMUX) L.common.termux else "AntiTerm",
+                                    text = if (!isEnabled) L.onboarding.terminalLauncherOnboarding.hidden else if (selectedStyle == TerminalLauncherManager.STYLE_TERMUX) L.common.termux else "SparkTerm",
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (!isEnabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface

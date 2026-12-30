@@ -31,7 +31,8 @@ private data class Release(
     @SerialName("is_critical") val critical: Boolean = false
 ) {
     fun apk(suffix: String, repoUrl: String): PublishedApk {
-        val asset = assets["AntiGem-v$name$suffix.apk"] ?: throw IOException("Missing APK for v$name$suffix")
+        val asset = assets["Spark-v$name$suffix.apk"] ?: assets["AntiGem-v$name$suffix.apk"]
+            ?: throw IOException("Missing APK for v$name$suffix")
         return PublishedApk(name, suffix, asset.size, asset.sha256, repoUrl)
     }
 }
@@ -43,7 +44,7 @@ class PublishedApk internal constructor(version: String, suffix: String, val siz
         require(size in 1..Int.MAX_VALUE.toLong() && shaPattern.matches(sha256))
     }
 
-    val url = "$repoUrl/releases/download/v$version/AntiGem-v$version$suffix.apk"
+    val url = "$repoUrl/releases/download/v$version/Spark-v$version$suffix.apk"
 
     internal suspend fun copyVerified(input: InputStream, output: OutputStream, progress: suspend (Long) -> Unit) {
         val digest = MessageDigest.getInstance("SHA-256")

@@ -150,20 +150,19 @@ android {
         }
     }
 
-    // Separate port sets also keep the chroot, netcap and mini app offsets distinct.
-    val sideBySide = releaseConfig.appId("release") != ReleaseConfig.STABLE_APP_ID
+    // Dedicated port set so Spark runs side-by-side with AntiGem (1236-1241 / 8767-8769) without port collisions.
     buildTypes {
         debug {
-            buildConfigField("int", "BRIDGE_PORT", "1238")
-            buildConfigField("int", "HUB_PORT", "1239")
-            buildConfigField("int", "BROWSER_MCP_PORT", "8768")
+            buildConfigField("int", "BRIDGE_PORT", "1338")
+            buildConfigField("int", "HUB_PORT", "1339")
+            buildConfigField("int", "BROWSER_MCP_PORT", "8868")
             // the Linux bridge for the Ubuntu chroot is packed (see hasChroot)
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("debug")}")
         }
         release {
-            buildConfigField("int", "BRIDGE_PORT", if (sideBySide) "1240" else "1236")
-            buildConfigField("int", "HUB_PORT", if (sideBySide) "1241" else "1237")
-            buildConfigField("int", "BROWSER_MCP_PORT", if (sideBySide) "8769" else "8767")
+            buildConfigField("int", "BRIDGE_PORT", "1336")
+            buildConfigField("int", "HUB_PORT", "1337")
+            buildConfigField("int", "BROWSER_MCP_PORT", "8867")
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("release")}")
             isMinifyEnabled = true
             isShrinkResources = true

@@ -1,12 +1,14 @@
 {
-  "version_code": 1,
-  "version_name": "1.0.0",
+  "version_code": 2,
+  "version_name": "1.1.0",
   "min_supported_version_code": 0,
   "changelog": [
-    "First Spark release: the full AI agent workspace with ShivAI models, themes and the new Spark App Store",
-    "Create a free Spark account with email and a secure password, save your display name and mobile number (used as your Spark ID, like WhatsApp)",
-    "Spark Free plan is free for everyone in this release",
-    "Browse and install verified apps from the Spark App Store. Every download is checked for size, SHA-256, package name and signing certificate before Android installs it"
+    "New first-launch Sign Up / Sign In page right at startup — create your free Spark account and mobile Spark ID (or skip for now), and the old 7-question startup quiz is completely removed",
+    "Fixed OpenCode CLI, Antigravity, Claude Code, Codex and DeepSeek downloads by moving Spark onto its own dedicated ports (1336/1337/8867) so it never collides with AntiGem on the same phone",
+    "Spark Hub is now live in Settings → Extensions → Spark Hub: on-device Agent-to-Agent bus (loop-guarded), Device-to-Device permanent Supabase sync, and Assistant-to-Assistant chat with friends via raw mobile Spark ID",
+    "Fresh Spark Midnight / Spark Daylight default theme (electric indigo, cyan & solar amber), custom Spark glowing emblem, and refreshed onboarding & hub UI while preserving all user themes",
+    "Renamed 412+ user-visible AntiGem labels to Spark (keeping ShivAI for models) and renamed Mini Apps to Shiv Marketplace throughout the app",
+    "Spark Free plan only in V1 — no extended quota or subscription UI"
   ],
   "is_critical": false
 }

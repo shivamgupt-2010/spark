@@ -51,12 +51,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.launch
 
 /**
- * The setup's pages in order. [number]: its place in "Step x of 5" (0: not counted). The server / PC page is part of
- * the Linux step (it is the other answer to "where do the agents run").
+ * Spark's streamlined setup flow — NO 7-question security quiz and NO extra startup popups:
+ * Welcome → Account (Sign up / Sign in / Skip) → Permissions → Linux (or server/PC) → Agents → Ready!
  */
-enum class SetupStep(val number: Int) { WELCOME(0), PERMISSIONS(1), LINUX(2), SERVER(2), AGENTS(3), LOOK(4), SAFETY(5), DONE(0) }
+enum class SetupStep(val number: Int) { WELCOME(0), ACCOUNT(1), PERMISSIONS(2), LINUX(3), SERVER(3), AGENTS(4), DONE(0) }
 
-private const val TOTAL_STEPS = 5
+private const val TOTAL_STEPS = 4
 
 /**
  * The first-launch setup, one full screen with one page at a time (never dialogs on top of each other):
@@ -112,17 +112,15 @@ fun OnboardingHost(
 
     val previous: SetupStep? = when (step) {
         SetupStep.WELCOME -> null
-        SetupStep.PERMISSIONS -> SetupStep.WELCOME
+        SetupStep.ACCOUNT -> SetupStep.WELCOME
+        SetupStep.PERMISSIONS -> SetupStep.ACCOUNT
         SetupStep.LINUX -> SetupStep.PERMISSIONS
         SetupStep.SERVER -> SetupStep.LINUX
         SetupStep.AGENTS -> if (linux == FirstSetup.Linux.SERVER || linux == FirstSetup.Linux.PC) SetupStep.SERVER else SetupStep.LINUX
-        SetupStep.LOOK -> SetupStep.AGENTS
-        SetupStep.SAFETY -> SetupStep.LOOK
-        SetupStep.DONE -> SetupStep.SAFETY
+        SetupStep.DONE -> SetupStep.AGENTS
     }
-    // no way back while installing, in the middle of the security quiz, or once the app is opening
-    val canGoBack = previous != null && !installing && !finishing &&
-        !(step == SetupStep.SAFETY && (safety == null || retakeSafety) && !safetyAtIntro)
+    // no way back while installing or once the app is opening
+    val canGoBack = previous != null && !installing && !finishing
     val back: (() -> Unit)? = if (canGoBack) ({ previous?.let { go(it) } }) else null
     BackHandler(enabled = back != null && !languageOpen) { back?.invoke() }
 
@@ -189,7 +187,11 @@ fun OnboardingHost(
                                 updateInfo = updateInfo,
                                 onOpenUpdate = onOpenUpdate,
                                 onOpenLanguage = { languageOpen = true },
-                                onNext = { go(SetupStep.PERMISSIONS) }
+                                onNext = { go(SetupStep.ACCOUNT) }
+                            )
+
+                            SetupStep.ACCOUNT -> SparkAccountStep(
+                                onDone = { go(SetupStep.PERMISSIONS) }
                             )
 
                             SetupStep.PERMISSIONS -> PermissionsStep {
@@ -218,50 +220,15 @@ fun OnboardingHost(
                                 selected = agents,
                                 onSelect = { agents = it; FirstSetup.setAgents(it) },
                                 waitingForPlace = linux != FirstSetup.Linux.INSTALLED && linux != FirstSetup.Linux.CHROOT,
-                                onNext = { go(SetupStep.LOOK) }
+                                onNext = { go(SetupStep.DONE) }
                             )
-
-                            SetupStep.LOOK -> LookStep(
-                                onThemeMode = { viewModel.setThemeMode(it) },
-                                gemmy = gemmy,
-                                onGemmy = { gemmy = it; FirstSetup.setGemmy(it) },
-                                terminalIcon = terminalIcon,
-                                terminalStyle = terminalStyle,
-                                onTerminal = { on, style ->
-                                    terminalIcon = on
-                                    terminalStyle = style
-                                    FirstSetup.setTerminalIcon(on, style)
-                                },
-                                onNext = { go(SetupStep.SAFETY) }
-                            )
-
-                            SetupStep.SAFETY -> {
-                                val done = safety
-                                if (done != null && !retakeSafety) {
-                                    SafetyDoneStep(done, onNext = { go(SetupStep.DONE) }, onRetake = { retakeSafety = true; safetyAtIntro = true })
-                                } else {
-                                    SecurityReviewFlow(
-                                        continueLabel = L.common.continueText,
-                                        onComplete = { passed ->
-                                            val result = if (passed) FirstSetup.Safety.PASSED else FirstSetup.Safety.SKIPPED
-                                            safety = result
-                                            FirstSetup.setSafety(result)
-                                            retakeSafety = false
-                                            scope.launch { prefs.setHasCompletedSecurityReview(true) }
-                                            go(SetupStep.DONE)
-                                        },
-                                        onBackFromIntro = { if (retakeSafety) retakeSafety = false else go(SetupStep.LOOK) },
-                                        onIntroShown = { safetyAtIntro = it }
-                                    )
-                                }
-                            }
 
                             SetupStep.DONE -> DoneStep(
                                 linux = linux,
                                 agents = agents,
                                 gemmy = gemmy,
                                 terminalIcon = terminalIcon,
-                                safety = safety,
+                                safety = FirstSetup.Safety.PASSED,
                                 finishing = finishing,
                                 onFinish = { finish() }
                             )
@@ -276,19 +243,17 @@ fun OnboardingHost(
 }
 
 private fun titleOf(step: SetupStep): String = when (step) {
+    SetupStep.ACCOUNT -> "Spark Account"
     SetupStep.PERMISSIONS -> L.common.permissions
     SetupStep.LINUX -> L.onboarding.host.titleLinux
     SetupStep.SERVER -> L.onboarding.host.titleServer
     SetupStep.AGENTS -> L.onboarding.host.titleAgents
-    SetupStep.LOOK -> L.onboarding.steps.lookTitle
-    SetupStep.SAFETY -> L.onboarding.host.titleSafety
     SetupStep.WELCOME -> L.onboarding.steps.welcomeTitle
     SetupStep.DONE -> L.settings.fullScreenLocalToolsInstaller.youreAllSet
 }
 
 /**
- * The page to open on: where the setup was left, moved back to the first page whose answer is missing (a setup closed
- * halfway, or something changed meanwhile, e.g. notifications turned off).
+ * The page to open on: where the setup was left, moved back to the first page whose answer is missing.
  */
 private fun resumeStep(context: android.content.Context): SetupStep {
     val saved = FirstSetup.savedStep()?.let { s -> SetupStep.entries.firstOrNull { it.name == s } } ?: return SetupStep.WELCOME
@@ -296,7 +261,6 @@ private fun resumeStep(context: android.content.Context): SetupStep {
         saved.ordinal > SetupStep.PERMISSIONS.ordinal && !PermissionUtils.hasNotificationPermission(context) -> SetupStep.PERMISSIONS
         saved.ordinal > SetupStep.SERVER.ordinal && FirstSetup.linux == null -> SetupStep.LINUX
         saved.ordinal > SetupStep.AGENTS.ordinal && FirstSetup.agents.isEmpty() -> SetupStep.AGENTS
-        saved == SetupStep.DONE && FirstSetup.safety == null -> SetupStep.SAFETY
         else -> saved
     }
 }

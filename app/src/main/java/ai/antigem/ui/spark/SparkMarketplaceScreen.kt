@@ -54,7 +54,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private suspend fun freshSession(
+internal suspend fun ensureSparkSession(
     catalog: SparkCatalogClient,
     store: SparkAccountStore,
     current: SparkSession
@@ -109,7 +109,7 @@ internal fun SparkMarketplaceScreen() {
 
     LaunchedEffect(Unit) {
         val current = session ?: return@LaunchedEffect
-        val fresh = freshSession(catalog, store, current)
+        val fresh = ensureSparkSession(catalog, store, current)
         if (fresh == null) {
             store.clear()
             session = null
@@ -192,7 +192,7 @@ internal fun SparkMarketplaceScreen() {
         }
         profileBusy = true
         scope.launch {
-            val active = freshSession(catalog, store, current)
+            val active = ensureSparkSession(catalog, store, current)
             if (active == null) {
                 error = "Session expired. Please sign in again."
                 profileBusy = false

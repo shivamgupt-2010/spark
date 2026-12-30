@@ -50,27 +50,37 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** The original launcher icon floats gently over a breathing glow. */
+/** Custom Spark emblem: glowing electric-indigo to cyan halo with a crisp solar-amber bolt badge. */
 @Composable
 internal fun WelcomeLogo() {
-    val motion = rememberInfiniteTransition(label = "logoFloat")
+    val motion = rememberInfiniteTransition(label = "sparkLogoFloat")
     val phase by motion.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "logoPhase"
+        0f, 1f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "sparkLogoPhase"
     )
-    val primary = MaterialTheme.colorScheme.primary
-    Box(Modifier.size(170.dp), contentAlignment = Alignment.Center) {
+    val indigo = Color(0xFF4F46E5)
+    val cyan = Color(0xFF06B6D4)
+    val amber = Color(0xFFF59E0B)
+    Box(Modifier.size(164.dp), contentAlignment = Alignment.Center) {
         Spacer(
             Modifier.matchParentSize()
-                .graphicsLayer { alpha = .22f + .16f * phase }
-                .background(Brush.radialGradient(listOf(primary, primary.copy(alpha = 0f))), CircleShape)
+                .graphicsLayer { alpha = .28f + .18f * phase }
+                .background(Brush.radialGradient(listOf(indigo, cyan.copy(alpha = .45f), Color.Transparent)), CircleShape)
         )
-        AppIconImage(
-            contentDescription = null,
-            modifier = Modifier.size(104.dp)
-                .graphicsLayer { translationY = -6.dp.toPx() * phase }
+        Box(
+            modifier = Modifier.size(102.dp)
+                .graphicsLayer { translationY = -5.dp.toPx() * phase }
                 .clip(RoundedCornerShape(30.dp))
-        )
+                .background(Brush.linearGradient(listOf(indigo, Color(0xFF6366F1), cyan)))
+                .border(1.5.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(30.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                "⚡",
+                fontSize = 48.sp,
+                color = amber
+            )
+        }
     }
 }
 

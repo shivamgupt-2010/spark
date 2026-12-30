@@ -51,6 +51,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     DEVICE_TOOLS({ L.settings.home.device }, { L.settings.home.deviceHint }),
     EXTENSIONS({ L.settings.home.extensions }, { L.settings.home.extensionsHint }),
     SPARK_STORE({ "Spark App Store" }, { "Browse Spark apps, packages and updates" }),
+    SPARK_CONNECT({ "Spark Hub" }, { "Agent-to-agent bus, device sync & friend assistant chat" }),
     DATA_RECOVERY({ L.settings.home.data }, { L.settings.home.dataHint }),
     ABOUT_HELP({ L.settings.home.about }, { L.settings.home.aboutHint }),
     AGENT_SELECTION({ L.settings.home.selection }, { L.settings.home.selectionHint }),
@@ -279,7 +280,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
         ANTIGRAVITY, CLAUDE, OPENCODE, CODEX, DSH, LOCAL, AGENT_SELECTION -> AGENTS
         SERVERS, CONNECT_PC, GITHUB, GITLAB -> CONNECTIONS
         ADB_CONNECT, ANDROID_AUTOMATION, NETWORK_INTERCEPTOR, REA, ANDROID_DEV -> DEVICE_TOOLS
-        WEBVIEW_EXTENSIONS, SLASH_COMMANDS, AGENT_TOOLS -> EXTENSIONS
+        WEBVIEW_EXTENSIONS, SLASH_COMMANDS, AGENT_TOOLS, SPARK_STORE, SPARK_CONNECT -> EXTENSIONS
         PLUGIN_REPOSITORIES -> WEBVIEW_EXTENSIONS
         PLUGIN_AUTHORS -> PLUGIN_REPOSITORIES
         FILE_PICKER, PROJECT_CHECKPOINTS, BACKUPS, DATA_PROTECTION -> DATA_RECOVERY
