@@ -1,13 +1,11 @@
 {
-  "version_code": 7,
-  "version_name": "1.4.1",
+  "version_code": 8,
+  "version_name": "1.4.2",
   "min_supported_version_code": 0,
   "changelog": [
-    "Auto-update notifications & launch-time update dialog are now active: Spark checks GitHub Releases directly (with exact size + SHA-256 verification via asset digest or SHA256SUMS.txt) and notifies every 12 hours when a new APK is released",
-    "Security hardening: Spark account tokens now fail closed (zero plaintext fallback), strict UUID validation across SparkConnectClient, kotlinx.serialization for auth payloads, fail-closed blocked-contact check in spark_a2a_send, persisted 30/hr rate limit, atomic SparkAgentBus writes, and pinned SHA-256 checksums for all 5 offline Piper EN+HI voice models",
-    "Added Cancel button for offline Whisper/Piper voice model downloads",
-    "Cleaned remaining AntiGem strings/folders/User-Agent across downloads (Downloads/Spark), exports, image viewer, browser MCP, updater notifications, and en.json",
-    "Fixed GitHub Actions release publishing permissions (403) using gh release create fallback"
+    "Replaced ShivAI (OpenCode) logo with a custom glowing cosmic S + spark emblem (dedicated dark & light variants)",
+    "Replaced ShivAI Plus (Antigravity) logo with a custom golden supernova star + violet-pink-sky orbital ring + Plus badge",
+    "Auto-update verification release: if you are running Spark v1.4.1, opening the app will prompt you to update automatically"
   ],
   "is_critical": false
 }
