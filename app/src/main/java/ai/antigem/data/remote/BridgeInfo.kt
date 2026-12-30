@@ -120,8 +120,19 @@ object BridgeInfo {
         }
     }
 
-    /** Runs the official installer on the bridge's machine and follows its output. */
-    fun installAgy(onFinished: (Boolean) -> Unit = {}) { runAgyJob("install", onFinished = onFinished) }
+    /** Runs the official installer on the bridge's machine and follows its output. Locked on Spark Free. */
+    fun installAgy(onFinished: (Boolean) -> Unit = {}) {
+        if (ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN) {
+            _agyError.value = "ShivAI Plus is locked on the Spark Free plan."
+            ai.antigem.ui.components.AppToastHelper.showToast(
+                "ShivAI Plus is locked on the Spark Free plan.",
+                ai.antigem.ui.components.ChatToastType.INFO
+            )
+            onFinished(false)
+            return
+        }
+        runAgyJob("install", onFinished = onFinished)
+    }
 
     /** Inspects what uninstalling agy will remove (binary size/paths and optional ~/.gemini data size/paths). */
     suspend fun agyUninstallInfo(): Result<AgentUninstallInfo> = withContext(Dispatchers.IO) {
@@ -142,7 +153,7 @@ object BridgeInfo {
         val body = JSONObject().put("delete_data", deleteData).toString()
         runAgyJob("uninstall", body = body) { ok ->
             ai.antigem.ui.components.AppToastHelper.showToast(
-                if (ok) "Antigravity CLI uninstalled" else "Antigravity CLI uninstall failed",
+                if (ok) "ShivAI Plus CLI uninstalled" else "ShivAI Plus CLI uninstall failed",
                 if (ok) ai.antigem.ui.components.ChatToastType.SUCCESS else ai.antigem.ui.components.ChatToastType.ERROR
             )
             onFinished(ok)

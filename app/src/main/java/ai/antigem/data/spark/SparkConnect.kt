@@ -39,7 +39,7 @@ class SparkAgentBus(private val context: Context) {
     companion object {
         const val MAX_HOPS = 10
         const val MAX_MESSAGES = 200
-        val DEFAULT_AGENTS = listOf("ShivAI", "Antigravity", "Claude Code", "Codex", "Jarvis", "Spark Assistant")
+        val DEFAULT_AGENTS = listOf("ShivAI", "ShivAI Plus", "Claude Code", "Codex", "Jarvis", "Spark Assistant")
     }
 
     fun list(): List<SparkAgentBusMessage> = synchronized(lock) {

@@ -179,7 +179,7 @@ Available slash commands: /goal, /schedule, /browser, /plan, /grill-me, /teamwor
                     if (selectedTab == 0) {
                         IconButton(
                             onClick = {
-                                if (SafeClipboard.copy(context, "Antigravity System Prompt", defaultSystemPrompt)) Toast.makeText(context, "System prompt copied to clipboard", Toast.LENGTH_SHORT).show()
+                                if (SafeClipboard.copy(context, "ShivAI Plus System Prompt", defaultSystemPrompt)) Toast.makeText(context, "System prompt copied to clipboard", Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier.a11yMinTouchTarget(LocalTalkBackOn.current).size(32.dp)
                         ) {

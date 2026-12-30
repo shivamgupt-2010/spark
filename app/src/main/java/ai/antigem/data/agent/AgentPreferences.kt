@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Which agents the app runs. Antigravity is on and Claude Code off until the user picks on first launch; at least
- * one always stays on. The bridge is started with the matching flags (see [bridgeFlags]).
+ * Which agents the app runs. ShivAI (OpenCode) is on by default on Spark Free; ShivAI Plus (AGY) is visible
+ * as locked on the Spark Free plan and cannot be enabled or downloaded. At least one agent always stays on.
  */
 class AgentPreferences(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -24,28 +24,36 @@ class AgentPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_BLOCK_AGY_TELEMETRY, false)
         set(block) { prefs.edit().putBoolean(KEY_BLOCK_AGY_TELEMETRY, block).apply() }
 
-    /** Saves the agent selection (ignored when empty). */
+    /** Saves the agent selection (strips locked ShivAI Plus on Spark Free; ignored when empty). */
     fun setEnabled(agents: Set<AgentKind>) {
-        if (agents.isEmpty()) return
+        val allowed = if (SHIVAI_PLUS_LOCKED_ON_FREE_PLAN) agents - AgentKind.AGY else agents
+        val finalSet = allowed.ifEmpty { setOf(AgentKind.OPENCODE) }
         prefs.edit().apply {
-            AgentKind.entries.forEach { putBoolean(key(it), it in agents) }
+            AgentKind.entries.forEach { putBoolean(key(it), it in finalSet) }
             putBoolean(KEY_CHOSEN, true)
         }.apply()
-        _enabled.value = agents
+        _enabled.value = finalSet
         _hasChosen.value = true
     }
 
     companion object {
+        /** V1 Spark Free plan: ShivAI Plus (Antigravity / agy) is shown as locked and cannot be downloaded or enabled. */
+        const val SHIVAI_PLUS_LOCKED_ON_FREE_PLAN = true
+
         private const val PREFS = "agent_prefs"
         private const val KEY_CHOSEN = "agents_chosen"
         private const val KEY_BLOCK_AGY_TELEMETRY = "block_agy_telemetry"
 
         private fun key(agent: AgentKind) = "enabled_" + agent.name.lowercase()
 
-        private fun default(agent: AgentKind) = agent == AgentKind.AGY
+        private fun default(agent: AgentKind) = agent == AgentKind.OPENCODE
 
         private fun read(prefs: android.content.SharedPreferences): Set<AgentKind> =
-            AgentKind.entries.filter { prefs.getBoolean(key(it), default(it)) }.toSet().ifEmpty { setOf(AgentKind.AGY) }
+            AgentKind.entries
+                .filter { !(SHIVAI_PLUS_LOCKED_ON_FREE_PLAN && it == AgentKind.AGY) }
+                .filter { prefs.getBoolean(key(it), default(it)) }
+                .toSet()
+                .ifEmpty { setOf(AgentKind.OPENCODE) }
 
         /** The first-launch agent choice was made, read synchronously (the server does not start before it). */
         fun hasChosenSync(context: Context): Boolean =

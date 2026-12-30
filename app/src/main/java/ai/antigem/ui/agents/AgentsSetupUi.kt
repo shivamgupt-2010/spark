@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
@@ -79,19 +80,19 @@ private data class AgentOption(val agent: AgentKind, val title: String, val desc
 
 private val AGENT_OPTIONS get() = listOf(
     AgentOption(
+        AgentKind.OPENCODE,
+        "ShivAI",
+        L.agents.setupUi.openSourceCodingAgent200Providers
+    ),
+    AgentOption(
         AgentKind.AGY,
-        L.common.antigravity,
-        L.agents.setupUi.googlesCodingAgentThroughTheAgy
+        "ShivAI Plus",
+        "Locked on Spark Free plan"
     ),
     AgentOption(
         AgentKind.CLAUDE,
         L.common.claudeCode,
         L.agents.setupUi.anthropicsClaudeCodeCliOnThis
-    ),
-    AgentOption(
-        AgentKind.OPENCODE,
-        L.drawer.chatHistoryDrawer.opencode,
-        L.agents.setupUi.openSourceCodingAgent200Providers
     ),
     AgentOption(
         AgentKind.CODEX,
@@ -115,6 +116,12 @@ private class Unavailable(val label: String, val detail: String)
 
 @Composable
 private fun unavailable(agent: AgentKind): Unavailable? {
+    if (agent == AgentKind.AGY && ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN) {
+        return Unavailable(
+            "Locked on Spark Free",
+            "ShivAI Plus is locked in the first plan (Spark Free) and cannot be downloaded or enabled right now."
+        )
+    }
     if (agent != AgentKind.DSH) return null
     val context = androidx.compose.ui.platform.LocalContext.current
     // DeepSeek Harness runs on Termux's Node.js on arm64 phones only (see docs/dsh: chroot and x86_64 are later phases)
@@ -162,7 +169,8 @@ fun AgentSelector(
             }
             val isOn = option.agent in selected
             val accent = option.agent.accent()
-            val blocked = unavailable(option.agent)?.takeIf { !isOn }
+            val blocked = unavailable(option.agent)?.takeIf { !isOn || (option.agent == AgentKind.AGY && ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN) }
+            val isLockedPlus = option.agent == AgentKind.AGY && ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN
             val select: () -> Unit = {
                 if (blocked != null) explain = option.title to blocked
                 else {
@@ -182,7 +190,11 @@ fun AgentSelector(
                             Text(option.title, style = MaterialTheme.typography.titleMedium)
                             blocked?.let { Text(it.label, style = MaterialTheme.typography.bodySmall) }
                         }
-                        Checkbox(isOn, onCheckedChange = null, enabled = blocked == null && (!isOn || selected.size > 1))
+                        if (isLockedPlus) {
+                            Icon(Icons.Outlined.Lock, contentDescription = "Locked", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                        } else {
+                            Checkbox(isOn, onCheckedChange = null, enabled = blocked == null && (!isOn || selected.size > 1))
+                        }
                     }
                 }
                 return@forEachIndexed
@@ -213,16 +225,20 @@ fun AgentSelector(
                         Text(blocked?.label ?: option.description, fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f))
                     }
                     Spacer(Modifier.width(10.dp))
-                    Box(
-                        Modifier
-                            .size(20.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .border(1.5.dp, if (isOn) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f), RoundedCornerShape(6.dp))
-                            .background(if (isOn) accent else Color.Transparent)
-                            .clearAndSetSemantics { },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (isOn) Text("✓", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    if (isLockedPlus) {
+                        Icon(Icons.Outlined.Lock, contentDescription = "Locked", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                    } else {
+                        Box(
+                            Modifier
+                                .size(20.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .border(1.5.dp, if (isOn) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f), RoundedCornerShape(6.dp))
+                                .background(if (isOn) accent else Color.Transparent)
+                                .clearAndSetSemantics { },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (isOn) Text("✓", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }

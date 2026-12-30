@@ -128,7 +128,7 @@ fun OnboardingHost(
         if (finishing) return
         finishing = true
         scope.launch {
-            val chosen = agents.ifEmpty { setOf(AgentKind.AGY) }
+            val chosen = (agents - AgentKind.AGY).ifEmpty { setOf(AgentKind.OPENCODE) }
             prefs.setGemmyEnabled(gemmy)
             prefs.setHasSeenGemmyIntro(true)
             prefs.setTerminalLauncherEnabled(terminalIcon)
@@ -217,8 +217,12 @@ fun OnboardingHost(
                             )
 
                             SetupStep.AGENTS -> AgentsStep(
-                                selected = agents,
-                                onSelect = { agents = it; FirstSetup.setAgents(it) },
+                                selected = (agents - AgentKind.AGY).ifEmpty { setOf(AgentKind.OPENCODE) },
+                                onSelect = { picked ->
+                                    val safe = (picked - AgentKind.AGY).ifEmpty { setOf(AgentKind.OPENCODE) }
+                                    agents = safe
+                                    FirstSetup.setAgents(safe)
+                                },
                                 waitingForPlace = linux != FirstSetup.Linux.INSTALLED && linux != FirstSetup.Linux.CHROOT,
                                 onNext = { go(SetupStep.DONE) }
                             )

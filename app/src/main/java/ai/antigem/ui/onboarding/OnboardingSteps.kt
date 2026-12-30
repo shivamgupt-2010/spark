@@ -143,7 +143,7 @@ internal fun WelcomeStep(updateInfo: AppUpdateInfo?, onOpenUpdate: () -> Unit, o
             modifier = Modifier.fillMaxWidth().staggerIn(2)
         ) {
             Column(Modifier.padding(18.dp)) {
-                FeatureRow(Icons.Outlined.SmartToy, "ShivAI & Coding Agents", "OpenCode, Antigravity, Claude Code & Codex on dedicated Spark ports.")
+                FeatureRow(Icons.Outlined.SmartToy, "ShivAI & Coding Agents", "ShivAI, ShivAI Plus (locked on Free), Claude Code & Codex on dedicated Spark ports.")
                 Spacer(Modifier.height(14.dp))
                 FeatureRow(Icons.Outlined.Terminal, "Spark Hub — Connected AI", "Agent-to-agent bus, device sync, and friend assistant chat via Spark ID.")
                 Spacer(Modifier.height(14.dp))

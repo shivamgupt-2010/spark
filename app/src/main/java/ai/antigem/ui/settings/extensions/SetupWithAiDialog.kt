@@ -115,12 +115,12 @@ fun repoSetupPrompt(source: String, agent: AgentKind, kind: RepoSetupKind): Stri
             "Check with `agy plugin list`."
         )
         AgentKind.OPENCODE -> listOf(
-            "OpenCode plugins are JavaScript packages: `opencode plugin add <npm package or git link>`.",
-            "OpenCode can't load Claude Code, Codex or Antigravity plugin bundles: install their skills (their skills/ folders) and MCP servers separately instead."
+            "ShivAI plugins are JavaScript packages: `opencode plugin add <npm package or git link>`.",
+            "ShivAI can't load Claude Code, Codex or ShivAI Plus plugin bundles: install their skills (their skills/ folders) and MCP servers separately instead."
         )
         AgentKind.LOCAL -> listOf("Skip plugins: the on-device chat has none.")
         AgentKind.DSH -> listOf(
-            "DeepSeek Harness plugins are npm packages installed in AntiGem (Settings → DeepSeek Harness → Plugins); it can't load Claude Code, Codex or Antigravity plugin bundles: install their skills and MCP servers separately instead."
+            "DeepSeek Harness plugins are npm packages installed in Spark (Settings → DeepSeek Harness → Plugins); it can't load Claude Code, Codex or ShivAI Plus plugin bundles: install their skills and MCP servers separately instead."
         )
     }
     val mcp = when (agent) {

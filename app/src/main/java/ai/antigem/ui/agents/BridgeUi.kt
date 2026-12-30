@@ -198,11 +198,24 @@ fun AgyCliCard(modifier: Modifier = Modifier) {
             }
             if (cli?.installed == false && error == null) {
                 Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Button(onClick = { BridgeInfo.installAgy() }, enabled = !running) { Text(L.agents.bridgeUi.installAgy) }
-                    if (running) {
-                        Spacer(Modifier.width(10.dp))
-                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                val locked = ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN
+                if (locked) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {}, enabled = false) { Text("Locked on Spark Free") }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "ShivAI Plus is locked in the first plan (Spark Free) and cannot be downloaded.",
+                        fontSize = 12.sp,
+                        color = subtle
+                    )
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Button(onClick = { BridgeInfo.installAgy() }, enabled = !running) { Text(L.agents.bridgeUi.installAgy) }
+                        if (running) {
+                            Spacer(Modifier.width(10.dp))
+                            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        }
                     }
                 }
             }

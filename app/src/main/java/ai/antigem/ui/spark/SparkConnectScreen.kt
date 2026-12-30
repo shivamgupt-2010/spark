@@ -208,7 +208,7 @@ internal fun SparkConnectScreen() {
                             Text("Send tasks or notes between agents on this device. Loop-guarded at ${SparkAgentBus.MAX_HOPS} hops.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("From", style = MaterialTheme.typography.labelMedium)
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                                listOf("ShivAI", "Antigravity", "Jarvis").forEach { name ->
+                                listOf("ShivAI", "ShivAI Plus", "Jarvis").forEach { name ->
                                     FilterChip(selected = fromAgent == name, onClick = { fromAgent = name }, label = { Text(name) })
                                 }
                             }

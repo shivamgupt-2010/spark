@@ -774,8 +774,15 @@ fun ChatScreen(
         ai.antigem.ui.agents.agyNotInstalled(systemConnectionState, agyCliInfo)
     // installs right away; Settings → Antigravity → Account & CLI shows the progress (the hub starts when it is done)
     val installAgy = {
-        ai.antigem.data.remote.BridgeInfo.installAgy()
-        navigation.settings(SettingsLaunch(SettingsSection.AGY_CLI))
+        if (ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN) {
+            ai.antigem.ui.components.AppToastHelper.showToast(
+                "ShivAI Plus is locked on the Spark Free plan.",
+                ai.antigem.ui.components.ChatToastType.INFO
+            )
+        } else {
+            ai.antigem.data.remote.BridgeInfo.installAgy()
+            navigation.settings(SettingsLaunch(SettingsSection.AGY_CLI))
+        }
     }
     val remoteDisconnected = AuthPreferences.isRemoteEndpoint() &&
         systemConnectionState is ai.antigem.data.remote.SystemConnectionState.Offline && hubStatus.status != "stopped"

@@ -135,7 +135,7 @@ fun AgyBrowserDialog(cascadeId: String?, onDismiss: () -> Unit) {
                     }) { Text(L.chat.agyBrowser.inYourBrowser) }
                     TextButton(onClick = {
                         // a sign-in link for 2 minutes: kept out of keyboards' clipboard history
-                        if (SafeClipboard.copy(context, "Antigravity", l.url, sensitive = true)) {
+                        if (SafeClipboard.copy(context, "ShivAI Plus", l.url, sensitive = true)) {
                             AppToastHelper.showToast(L.chat.agyBrowser.linkCopied, ChatToastType.SUCCESS)
                         }
                         onDismiss()
