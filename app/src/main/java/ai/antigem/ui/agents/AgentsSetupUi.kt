@@ -116,7 +116,7 @@ private class Unavailable(val label: String, val detail: String)
 
 @Composable
 private fun unavailable(agent: AgentKind): Unavailable? {
-    if (agent == AgentKind.AGY && ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN) {
+    if (agent == AgentKind.AGY && ai.antigem.data.agent.AgentPreferences.isShivAiPlusLocked()) {
         return Unavailable(
             "Locked on Spark Free",
             "ShivAI Plus is locked in the first plan (Spark Free) and cannot be downloaded or enabled right now."
@@ -169,8 +169,8 @@ fun AgentSelector(
             }
             val isOn = option.agent in selected
             val accent = option.agent.accent()
-            val blocked = unavailable(option.agent)?.takeIf { !isOn || (option.agent == AgentKind.AGY && ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN) }
-            val isLockedPlus = option.agent == AgentKind.AGY && ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN
+            val blocked = unavailable(option.agent)?.takeIf { !isOn || (option.agent == AgentKind.AGY && ai.antigem.data.agent.AgentPreferences.isShivAiPlusLocked()) }
+            val isLockedPlus = option.agent == AgentKind.AGY && ai.antigem.data.agent.AgentPreferences.isShivAiPlusLocked()
             val select: () -> Unit = {
                 if (blocked != null) explain = option.title to blocked
                 else {

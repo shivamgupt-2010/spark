@@ -122,7 +122,7 @@ object BridgeInfo {
 
     /** Runs the official installer on the bridge's machine and follows its output. Locked on Spark Free. */
     fun installAgy(onFinished: (Boolean) -> Unit = {}) {
-        if (ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN) {
+        if (ai.antigem.data.agent.AgentPreferences.isShivAiPlusLocked()) {
             _agyError.value = "ShivAI Plus is locked on the Spark Free plan."
             ai.antigem.ui.components.AppToastHelper.showToast(
                 "ShivAI Plus is locked on the Spark Free plan.",

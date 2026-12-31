@@ -452,6 +452,7 @@ internal class DesktopNavigationController(
         const val SETTINGS_APPEARANCE = "APPEARANCE"
         const val SETTINGS_CONNECTIONS = "CONNECTIONS"
         const val SETTINGS_CODEX = "CODEX"
+        const val SETTINGS_SPARK_HUB = "SPARK_HUB"
 
         val DEFAULT_ENABLED_MODES: Set<AppViewMode> = setOf(AppViewMode.CHAT)
         val DEFAULT_ENABLED_AGENTS: Set<AgentKind> = setOf(AgentKind.CODEX)
@@ -460,6 +461,7 @@ internal class DesktopNavigationController(
             SETTINGS_APPEARANCE,
             SETTINGS_CONNECTIONS,
             SETTINGS_CODEX,
+            SETTINGS_SPARK_HUB,
         )
     }
 }

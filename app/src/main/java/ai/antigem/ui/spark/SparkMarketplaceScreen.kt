@@ -566,6 +566,10 @@ internal fun SparkMarketplaceScreen() {
         }
 
         item {
+            SparkAssetHubCard(session = session, onMessage = { msg -> notice = msg })
+        }
+
+        item {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

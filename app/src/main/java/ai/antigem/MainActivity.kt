@@ -375,6 +375,21 @@ class MainActivity : ComponentActivity() {
                     pendingUpdateInfo = info
                 }
                 appUpdateCheckDone = true
+                // Refresh server-verified Spark entitlements (admin role, ShivAI Plus unlock, watermark-free status)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val acctStore = ai.antigem.data.spark.SparkAccountStore(this@MainActivity)
+                    val catalogClient = ai.antigem.data.spark.SparkCatalogClient()
+                    val saved = acctStore.load() ?: return@withContext
+                    val now = System.currentTimeMillis() / 1000L
+                    val fresh = if (saved.expiresAt > now + 60L) saved else catalogClient.refresh(saved).getOrNull()?.also { acctStore.save(it) }
+                    if (fresh != null) {
+                        catalogClient.fetchProfile(fresh).onSuccess { profile ->
+                            acctStore.save(fresh.copy(user = profile))
+                        }
+                    } else {
+                        ai.antigem.data.spark.SparkEntitlementsState.clear()
+                    }
+                }
             }
 
             // The app in a community language: its update is looked for in the background each time the app comes to the

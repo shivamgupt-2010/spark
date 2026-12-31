@@ -774,7 +774,7 @@ fun ChatScreen(
         ai.antigem.ui.agents.agyNotInstalled(systemConnectionState, agyCliInfo)
     // installs right away; Settings → Antigravity → Account & CLI shows the progress (the hub starts when it is done)
     val installAgy = {
-        if (ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN) {
+        if (ai.antigem.data.agent.AgentPreferences.isShivAiPlusLocked()) {
             ai.antigem.ui.components.AppToastHelper.showToast(
                 "ShivAI Plus is locked on the Spark Free plan.",
                 ai.antigem.ui.components.ChatToastType.INFO

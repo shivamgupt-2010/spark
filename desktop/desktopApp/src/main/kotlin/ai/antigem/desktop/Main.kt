@@ -142,6 +142,7 @@ fun main(args: Array<String>) {
                 }
             }
             onDispose {
+                ai.antigem.desktop.spark.DesktopMcpServer.stop()
                 if (desktop != null && desktop.isSupported(Desktop.Action.APP_QUIT_HANDLER)) {
                     desktop.setQuitHandler(null)
                 }
@@ -149,6 +150,9 @@ fun main(args: Array<String>) {
                     desktop.setOpenURIHandler(null)
                 }
             }
+        }
+        LaunchedEffect(Unit) {
+            ai.antigem.desktop.spark.DesktopMcpServer.start()
         }
         Window(
             title = "Spark",

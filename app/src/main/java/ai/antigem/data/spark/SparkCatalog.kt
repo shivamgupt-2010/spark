@@ -55,7 +55,8 @@ data class SparkAccountUser(
     val id: String,
     val email: String,
     @SerialName("display_name") val displayName: String = "",
-    val phone: String? = null
+    val phone: String? = null,
+    val role: String = "user"
 )
 
 @Serializable
@@ -83,7 +84,8 @@ private data class SparkProfileDto(
     val id: String,
     val email: String = "",
     @SerialName("display_name") val displayName: String = "",
-    val phone: String? = null
+    val phone: String? = null,
+    val role: String = "user"
 )
 
 @Serializable
@@ -211,7 +213,7 @@ class SparkCatalogClient(
     }
 
     fun fetchProfile(session: SparkSession): Result<SparkAccountUser> = runCatching {
-        val url = "${base()}/rest/v1/profiles?select=id,email,display_name,phone&id=eq.${session.user.id.urlEncode()}"
+        val url = "${base()}/rest/v1/profiles?select=id,email,display_name,phone,role&id=eq.${session.user.id.urlEncode()}"
         val request = Request.Builder().url(url)
             .header("apikey", apiKey)
             .header("Authorization", "Bearer ${session.accessToken}")
@@ -222,11 +224,24 @@ class SparkCatalogClient(
             if (!response.isSuccessful) error(errorMessage(response.code, text))
             val rows = json.decodeFromString<List<SparkProfileDto>>(text)
             val row = rows.firstOrNull()
-            if (row == null) {
-                SparkAccountUser(session.user.id, session.user.email, session.user.displayName, null)
+            val user = if (row == null) {
+                SparkAccountUser(session.user.id, session.user.email, session.user.displayName, null, "user")
             } else {
-                SparkAccountUser(row.id, row.email, row.displayName, row.phone)
+                SparkAccountUser(row.id, row.email, row.displayName, row.phone, row.role)
             }
+            val admin = user.role == "admin"
+            SparkEntitlementsState.update(
+                SparkEntitlements(
+                    userId = user.id,
+                    role = user.role,
+                    isAdmin = admin,
+                    plan = if (admin) "admin_unlimited" else "spark_free",
+                    shivAiPlusUnlocked = admin,
+                    unlimitedUsage = admin,
+                    watermarkFree = admin
+                )
+            )
+            user
         }
     }
 
@@ -427,6 +442,7 @@ class SparkAccountStore(context: Context) {
     }
 
     fun clear() {
+        SparkEntitlementsState.clear()
         prefs.edit().clear().apply()
     }
 }

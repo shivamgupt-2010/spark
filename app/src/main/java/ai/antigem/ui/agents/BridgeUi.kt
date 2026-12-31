@@ -198,7 +198,7 @@ fun AgyCliCard(modifier: Modifier = Modifier) {
             }
             if (cli?.installed == false && error == null) {
                 Spacer(Modifier.height(8.dp))
-                val locked = ai.antigem.data.agent.AgentPreferences.SHIVAI_PLUS_LOCKED_ON_FREE_PLAN
+                val locked = ai.antigem.data.agent.AgentPreferences.isShivAiPlusLocked()
                 if (locked) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {}, enabled = false) { Text("Locked on Spark Free") }

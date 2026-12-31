@@ -119,6 +119,7 @@ object ArtifactDownloadHelper {
                     else -> "*/*"
                 }
 
+            val watermarkedBytes = ai.antigem.data.spark.SparkWatermark.applyToArtifactBytes(fileName, mimeType, bytes)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val contentValues = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
@@ -132,7 +133,7 @@ object ArtifactDownloadHelper {
                 val itemUri = resolver.insert(collection, contentValues) ?: return@withContext Triple(null, mimeType, fileName)
 
                 resolver.openOutputStream(itemUri)?.use { out ->
-                    out.write(bytes)
+                    out.write(watermarkedBytes)
                     out.flush()
                 }
 
@@ -145,7 +146,7 @@ object ArtifactDownloadHelper {
                 val downloadsDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Spark")
                 if (!downloadsDir.exists()) downloadsDir.mkdirs()
                 val targetFile = File(downloadsDir, fileName)
-                targetFile.writeBytes(bytes)
+                targetFile.writeBytes(watermarkedBytes)
 
                 val fileUri = try {
                     FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", targetFile)

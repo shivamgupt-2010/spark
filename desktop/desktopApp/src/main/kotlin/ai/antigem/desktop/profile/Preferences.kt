@@ -35,7 +35,7 @@ internal sealed interface Access<out T> {
 internal data class ProfilePreferences(
     val owner: ProfileOwner,
     val endpoint: EndpointId,
-    val visibleAgents: Set<AgentKind> = setOf(AgentKind.AGY),
+    val visibleAgents: Set<AgentKind> = setOf(AgentKind.OPENCODE),
     val endpointFingerprint: String? = null,
 ) {
     init {

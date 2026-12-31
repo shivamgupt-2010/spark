@@ -158,8 +158,10 @@ object ImageDownloadHelper {
         title: String
     ): Pair<Uri?, String> = withContext(Dispatchers.IO) {
         try {
-            val bytes = resolveImageBytes(context, imageSource) ?: return@withContext Pair(null, "image/png")
-            val mimeType = detectMimeType(imageSource, bytes)
+            val rawBytes = resolveImageBytes(context, imageSource) ?: return@withContext Pair(null, "image/png")
+            val mimeType = detectMimeType(imageSource, rawBytes)
+            // Burn non-removable "MADE WITH SPARK" watermark directly into exported pixels on Spark Free
+            val bytes = ai.antigem.data.spark.SparkWatermark.applyToImageBytes(rawBytes, mimeType)
             val extension = if (mimeType.contains("jpeg") || mimeType.contains("jpg")) ".jpg" else if (mimeType.contains("webp")) ".webp" else ".png"
 
             val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())

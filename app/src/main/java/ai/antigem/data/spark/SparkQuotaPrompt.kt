@@ -39,6 +39,7 @@ object SparkQuotaPrompt {
     }
 
     fun triggerIfQuotaExceeded(errorText: String?) {
+        if (SparkEntitlementsState.hasUnlimitedUsage()) return
         if (!isQuotaError(errorText)) return
         val now = System.currentTimeMillis()
         if (now - lastShownAtMs < COOLDOWN_MS) return

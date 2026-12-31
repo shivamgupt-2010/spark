@@ -70,6 +70,7 @@ internal fun DesktopSettingsPane(
             DesktopNavigationController.SETTINGS_APPEARANCE -> L.desktopNav.settingsAppearance
             DesktopNavigationController.SETTINGS_CONNECTIONS -> L.desktopNav.settingsConnections
             DesktopNavigationController.SETTINGS_CODEX -> L.desktopNav.settingsCodex
+            DesktopNavigationController.SETTINGS_SPARK_HUB -> "Spark Hub & Automation"
             else -> L.desktopNav.settingsTitle
         }
 
@@ -146,6 +147,13 @@ internal fun DesktopSettingsPane(
                                     tag = "settings-link-codex",
                                     onClick = { onNavigateSection(DesktopNavigationController.SETTINGS_CODEX) },
                                 )
+                                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.5f))
+                                SettingsLinkRow(
+                                    icon = Icons.Outlined.Hub,
+                                    title = "Spark Hub & Automation (MCP)",
+                                    tag = "settings-link-spark-hub",
+                                    onClick = { onNavigateSection(DesktopNavigationController.SETTINGS_SPARK_HUB) },
+                                )
                             }
                         }
 
@@ -166,6 +174,10 @@ internal fun DesktopSettingsPane(
 
                         DesktopNavigationController.SETTINGS_CODEX -> {
                             DesktopCodexSettingsContent(workspace)
+                        }
+
+                        DesktopNavigationController.SETTINGS_SPARK_HUB -> {
+                            ai.antigem.desktop.spark.DesktopSparkHubPane()
                         }
                     }
                 }

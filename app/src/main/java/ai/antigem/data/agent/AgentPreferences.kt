@@ -26,7 +26,7 @@ class AgentPreferences(context: Context) {
 
     /** Saves the agent selection (strips locked ShivAI Plus on Spark Free; ignored when empty). */
     fun setEnabled(agents: Set<AgentKind>) {
-        val allowed = if (SHIVAI_PLUS_LOCKED_ON_FREE_PLAN) agents - AgentKind.AGY else agents
+        val allowed = if (isShivAiPlusLocked()) agents - AgentKind.AGY else agents
         val finalSet = allowed.ifEmpty { setOf(AgentKind.OPENCODE) }
         prefs.edit().apply {
             AgentKind.entries.forEach { putBoolean(key(it), it in finalSet) }
@@ -37,8 +37,14 @@ class AgentPreferences(context: Context) {
     }
 
     companion object {
-        /** V1 Spark Free plan: ShivAI Plus (Antigravity / agy) is shown as locked and cannot be downloaded or enabled. */
+        /**
+         * V1 Spark Free plan: ShivAI Plus (Antigravity / agy) is shown as locked and cannot be downloaded or enabled.
+         * Unlocked strictly when Supabase reports server-verified `role = 'admin'` (or verified paid plan in Feb 2027).
+         */
         const val SHIVAI_PLUS_LOCKED_ON_FREE_PLAN = true
+
+        fun isShivAiPlusLocked(): Boolean =
+            SHIVAI_PLUS_LOCKED_ON_FREE_PLAN && !ai.antigem.data.spark.SparkEntitlementsState.isShivAiPlusUnlocked()
 
         private const val PREFS = "agent_prefs"
         private const val KEY_CHOSEN = "agents_chosen"
@@ -50,7 +56,7 @@ class AgentPreferences(context: Context) {
 
         private fun read(prefs: android.content.SharedPreferences): Set<AgentKind> =
             AgentKind.entries
-                .filter { !(SHIVAI_PLUS_LOCKED_ON_FREE_PLAN && it == AgentKind.AGY) }
+                .filter { !(isShivAiPlusLocked() && it == AgentKind.AGY) }
                 .filter { prefs.getBoolean(key(it), default(it)) }
                 .toSet()
                 .ifEmpty { setOf(AgentKind.OPENCODE) }
