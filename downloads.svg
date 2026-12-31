@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="353" viewBox="0 0 900 353">
+<title>GitHub release downloads and APK downloads by release channel</title>
+<style>
+            text { font: 17px system-ui, sans-serif; fill: #24292f }
+            .heading { font-size: 21px; font-weight: 600 }
+            .muted { fill: #59636e; font-size: 15px }
+            .bg { fill: #f6f8fa }
+            .track { fill: #e1e7ee }
+            .stable { fill: #1a7f37 }
+            .preview { fill: #b46a00 }
+            .trend { stroke: #008572 }
+            @media (prefers-color-scheme: dark) {
+              text { fill: #f0f6fc }
+              .muted { fill: #adb8c4 }
+              .bg { fill: #161b22 }
+              .track { fill: #303946 }
+              .stable { fill: #3fb950 }
+              .preview { fill: #e3b341 }
+              .trend { stroke: #39d4b5 }
+            }
+           </style>
+<rect class="bg" width="100%" height="100%" rx="14"/>
+<text x="30" y="43" class="heading" text-anchor="start">124 total release downloads</text>
+<text x="870" y="43" class="muted" text-anchor="end">31 Dec 2026 UTC</text>
+<text x="30" y="69" class="muted" text-anchor="start">The trend line starts with the second daily count.</text>
+<text x="30" y="108" class="heading" text-anchor="start">Stable releases</text>
+<text x="870" y="108" class="muted" text-anchor="end">Scale 0–8 APK downloads</text>
+<text x="30" y="152" class="" text-anchor="start">v1.5.0</text>
+<rect class="track" x="210" y="136" width="550" height="20" rx="5"/>
+<rect class="stable" x="210" y="136" width="550.00" height="20" rx="5"/>
+<text x="870" y="152" class="" text-anchor="end">8</text>
+<text x="30" y="191" class="" text-anchor="start">v1.4.3</text>
+<rect class="track" x="210" y="175" width="550" height="20" rx="5"/>
+<rect class="stable" x="210" y="175" width="137.50" height="20" rx="5"/>
+<text x="870" y="191" class="" text-anchor="end">2</text>
+<text x="30" y="230" class="" text-anchor="start">v1.4.2</text>
+<rect class="track" x="210" y="214" width="550" height="20" rx="5"/>
+<rect class="stable" x="210" y="214" width="206.25" height="20" rx="5"/>
+<text x="870" y="230" class="" text-anchor="end">3</text>
+<text x="30" y="269" class="" text-anchor="start">v1.4.1</text>
+<rect class="track" x="210" y="253" width="550" height="20" rx="5"/>
+<rect class="stable" x="210" y="253" width="137.50" height="20" rx="5"/>
+<text x="870" y="269" class="" text-anchor="end">2</text>
+<text x="30" y="308" class="" text-anchor="start">v1.4.0</text>
+<rect class="track" x="210" y="292" width="550" height="20" rx="5"/>
+<rect class="stable" x="210" y="292" width="137.50" height="20" rx="5"/>
+<text x="870" y="308" class="" text-anchor="end">2</text>
+</svg>
