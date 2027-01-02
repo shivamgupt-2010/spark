@@ -97,7 +97,9 @@ internal fun SparkAssetHubCard(
             when (activeTab) {
                 "mine" -> session?.let { client.listMySubmissions(it) } ?: Result.success(emptyList())
                 "review" -> if (isAdmin && session != null) client.listReviewQueue(session, reviewFilter) else Result.success(emptyList())
-                else -> client.listApprovedAssets(session, selectedType)
+                else -> client.listApprovedAssets(session, selectedType).map { list ->
+                    ai.antigem.data.spark.SparkBrain.rankAssets(list)
+                }
             }
         }
         res.onSuccess { assets = it }

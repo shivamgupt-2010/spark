@@ -370,6 +370,7 @@ class MainActivity : ComponentActivity() {
             val settingsResetNotice by ai.antigem.data.preferences.AuthPreferences.settingsResetNotice.collectAsState()
 
             LaunchedEffect(Unit) {
+                ai.antigem.data.spark.SparkBrain.init(this@MainActivity)
                 showBetaOffNotice = ai.antigem.data.updater.BetaUpdates.offNoticeDue(this@MainActivity)
                 updateManager.checkForUpdates().onSuccess { info ->
                     pendingUpdateInfo = info

@@ -131,6 +131,18 @@ object SparkHubMcp {
                 "confirmed_by_user" to prop("boolean", "Must be true when the contact's policy is 'ask'.")
             )
         ))
+        put(tool(
+            "spark_brain_profile",
+            "Read the user's on-device Spark Brain top interests & time-of-day rhythm (returns paused message if user turned personalization off).",
+            emptyList(),
+            emptyMap()
+        ))
+        put(tool(
+            "spark_brain_drafts",
+            "Read the user's staged local 'For You' prepared drafts (read-only suggestions waiting for user tap).",
+            emptyList(),
+            emptyMap()
+        ))
     }
 
     private fun ok(obj: JSONObject): JSONObject = JSONObject().apply {
@@ -355,6 +367,28 @@ object SparkHubMcp {
                         bodyText = body
                     ).getOrThrow()
                     ok(JSONObject().put("ok", true).put("id", sent.id).put("created_at", sent.createdAt))
+                }
+
+                "spark_brain_profile" -> {
+                    SparkBrain.init(context)
+                    ok(JSONObject().put("summary", SparkBrain.summaryForAgent()))
+                }
+
+                "spark_brain_drafts" -> {
+                    SparkBrain.init(context)
+                    val cur = SparkBrain.state.value
+                    val arr = JSONArray()
+                    if (cur.personalizationEnabled) {
+                        cur.drafts.filter { it.status == "ready" }.take(6).forEach { d ->
+                            arr.put(JSONObject()
+                                .put("id", d.id)
+                                .put("topic", d.topicId)
+                                .put("title", d.title)
+                                .put("prompt", d.prompt)
+                                .put("discovery", d.isDiscovery))
+                        }
+                    }
+                    ok(JSONObject().put("enabled", cur.personalizationEnabled).put("drafts", arr))
                 }
 
                 else -> err("Unknown spark_hub_mcp tool: $name")

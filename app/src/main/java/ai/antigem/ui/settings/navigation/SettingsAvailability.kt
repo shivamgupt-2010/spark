@@ -19,6 +19,7 @@ internal data class SettingsAvailability(
     fun allows(section: SettingsSection): Boolean = when (section) {
         SettingsSection.SPARK_STORE -> true
         SettingsSection.SPARK_CONNECT -> true
+        SettingsSection.SPARK_BRAIN -> true
         SettingsSection.CLAUDE, SettingsSection.CLAUDE_PAGE -> AgentKind.CLAUDE in agents
         SettingsSection.OPENCODE, SettingsSection.OPENCODE_PAGE -> AgentKind.OPENCODE in agents
         SettingsSection.CODEX, SettingsSection.CODEX_PAGE -> AgentKind.CODEX in agents

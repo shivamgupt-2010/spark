@@ -1,13 +1,12 @@
 {
-  "version_code": 10,
-  "version_name": "1.5.0",
+  "version_code": 11,
+  "version_name": "1.6.0",
   "min_supported_version_code": 0,
   "changelog": [
-    "Spark Free Watermark: images and exported HTML/web apps & mini-apps made on Spark Free carry a hardcoded Made with Spark watermark (with video burn-in overlay/ffmpeg filter helper); watermark-free for server-verified admin & upcoming paid plans (Feb 2027)",
-    "Shiv Marketplace Multi-Asset Review: publish Apps, Plugins, Skills, MCPs, Miniapps, Tools, Agent Personas, Voice Packs, and Videos into mandatory Admin Review — admin can test each asset and Accept or Decline with feedback",
-    "Server-Verified Admin Access: Supabase profiles.role = 'admin' (shivamgupta.20ten@gmail.com) unlocks ShivAI Plus, unlimited agent usage (no quota prompt), watermark-free exports, and the Admin Review tab",
-    "Desktop Spark Hub & Automation (MCP): Windows, macOS & Linux now include loopback-only Spark Hub MCP (11 tools, CSPRNG bearer token), opt-in Desktop Automation MCP (10 tools: screen info, screenshot, click, move, type, hotkey, scroll, open HTTP/HTTPS URL, clipboard, 60/min limit + emergency stop), and native Settings → Spark Hub & Automation UI",
-    "Fixed Desktop default visibleAgents from AGY to ShivAI (OPENCODE)"
+    "Spark 'For You' & Spark Brain (100% on-device): personalized Daily Spark Drop (3 tailored drafts + 1 Discovery slot), Resume Strip, healthy Creator Milestones, and opt-in safe local Prep Routines — zero silent actions",
+    "Transparent 'Your Spark Brain' control panel: view your top interest affinity bars, Pin/Remove topics, tap More/Less like this, pause personalization, or reset in one tap",
+    "Personalized Shiv Marketplace ranking: approved assets are now ordered 85% by your on-device Spark Brain affinity + 15% Discovery slot",
+    "Added read-only spark_brain_profile and spark_brain_drafts tools to spark_hub_mcp (13 tools total) so ShivAI, Claude Code, Codex & Jarvis adapt to your taste while honoring your pause toggle"
   ],
   "is_critical": false
 }

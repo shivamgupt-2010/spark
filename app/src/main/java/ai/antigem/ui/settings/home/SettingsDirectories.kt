@@ -106,6 +106,7 @@ internal fun SettingsDirectory(
             link(SLASH_COMMANDS, SettingsHomeIcons.Slash),
             link(WEBVIEW_EXTENSIONS, SettingsHomeIcons.Extensions),
             link(AGENT_TOOLS, SettingsHomeIcons.Agents),
+            link(SPARK_BRAIN, Icons.Outlined.AutoAwesome),
             link(SPARK_STORE, Icons.Outlined.Storefront),
             link(SPARK_CONNECT, Icons.Outlined.Hub)
         ))
